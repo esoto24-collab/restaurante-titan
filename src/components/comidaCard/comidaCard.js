@@ -40,6 +40,7 @@ class ComidaCard extends HTMLElement {
     editar.addEventListener('click', () => {
       const evento = new CustomEvent('add-producto', {
         detail: {
+          nombre: this.nombre,
           precio: this.precio,
         },
         bubbles: true,
@@ -56,6 +57,10 @@ class ComidaCard extends HTMLElement {
     return ['nombre', 'descripcion', 'precio', 'imagen'];
   }
 
+
+  get nombre(){
+     return this.getAttribute('nombre');
+  }
 
   set nombre(value) {
     this.setAttribute('nombre', value);

@@ -10,6 +10,7 @@ import '../components/ticketCard/ticketCard.js';
 import '../components/dialogTicket/dialogTicket.js';
 import '../components/perfilCard/perfilCard.js';
 import '../components/avisoPop/avisoPop.js';
+import '../components/itemComida/itemComida.js';
 
 import { generarRedesSociales } from './redesSociales.js';
 import { generarCategorias } from './categorias.js';
@@ -23,6 +24,7 @@ let perfil = null;
 let carrito = {
   articulos: 0,
   total: 0,
+  comidas: [],
 };
 
 const btnTema = document.querySelector('#tema');
@@ -120,7 +122,30 @@ const vistas = {
       <opcion-categoria texto="Pizza"></opcion-categoria>
       <opcion-categoria texto="Papas"></opcion-categoria>
     </div>
-    <div class="compra ocultar">
+    <div class="contenido_menu">
+      <div class="pedido">
+        <div class="pedido__top">
+          <h3>Tu Pedido</h3>
+          <p id="articulos_desk">20 articulos</p>
+          <functional-card
+             imagen="/src/assets/svg/trash.svg"
+             id="eliminarPedido"
+          ></functional-card>
+        </div>
+        <hr>
+        <div class="pedido__contenido">
+        </div>
+
+        <div class="final_precio">
+                <hr>
+          <div>
+              <h2>Total</h2>
+              <h2 id="precio_desk">$200 MXN</h2>
+          </div>
+          <button>Comprar</button>
+        </div>
+    </div>
+    <div class="compra">
       <div>
         <p class="articulos" id="articulo">0 articulos</p>
         <p class="precio" id="precio">$120</p>
@@ -188,9 +213,31 @@ function generarMenu() {
   navegarA('menu');
   const main = document.querySelector('main');
   if (main) main.className = 'menu';
-  document.querySelector('main')?.appendChild(generarComidas());
+  document.querySelector('.contenido_menu')?.appendChild(generarComidas());
   document.querySelector('.compra').classList.toggle('ocultar', carrito.articulos < 1);
+
+  document.querySelector('#eliminarPedido').addEventListener('click', () => {
+    carrito.articulos = 0;
+    carrito.total = 0;
+    carrito.comidas = []
+    document.querySelector('.pedido__contenido').innerHTML = '';
+    pintarCarrito();
+  });
+
+  generarItems(document.querySelector('.pedido__contenido'));
   pintarCarrito();
+}
+
+function generarItems(contenedor) {
+  contenedor.innerHTML=""
+  carrito.comidas.map((comida) => {
+    const item = document.createElement('item-comida');
+    item.nombre = comida.nombre;
+    item.precio = comida.precio;
+    item.cantidad = comida.cantidad;
+
+    contenedor.appendChild(item);
+  });
 }
 
 function generarCrearCuenta() {
@@ -246,11 +293,11 @@ function generarPerfil() {
 
   dialogEditar.querySelector('#confirmar_editar')?.addEventListener('click', () => {
     dialogEditar?.close();
-    const { nombre, correo, fechaNacimiento, telefono} = leerCamposFormulario(dialogEditar);
-    perfil?.setNombre(nombre)
-    perfil?.setCorreo(correo)
-    perfil?.setFechaNacimiento(fechaNacimiento)
-    perfil?.setTelefono(telefono)
+    const { nombre, correo, fechaNacimiento, telefono } = leerCamposFormulario(dialogEditar);
+    perfil?.setNombre(nombre);
+    perfil?.setCorreo(correo);
+    perfil?.setFechaNacimiento(fechaNacimiento);
+    perfil?.setTelefono(telefono);
     pintarPerfil();
   });
 
@@ -297,25 +344,25 @@ opcionPerfil?.addEventListener('click', () => {
   cambiarEstadoMenu(true);
 });
 
-navInicio?.addEventListener("click",()=>{
-  generarInicio()
-})
+navInicio?.addEventListener('click', () => {
+  generarInicio();
+});
 
-navCrear?.addEventListener("click",()=>{
-  generarCrearCuenta()
-})
+navCrear?.addEventListener('click', () => {
+  generarCrearCuenta();
+});
 
-navIniciar?.addEventListener("click",()=>{
-    generarIniciarSesion()
-})
+navIniciar?.addEventListener('click', () => {
+  generarIniciarSesion();
+});
 
-navMenu?.addEventListener("click",()=>{
-  generarMenu()
-})
+navMenu?.addEventListener('click', () => {
+  generarMenu();
+});
 
-navPerfil?.addEventListener("click",()=>{
-  generarPerfil()
-})
+navPerfil?.addEventListener('click', () => {
+  generarPerfil();
+});
 
 document.addEventListener('click-ticket', (e) => {
   document.querySelector('dialog-ticket')?.open();
@@ -323,7 +370,7 @@ document.addEventListener('click-ticket', (e) => {
   document.querySelector('dialog-ticket').fecha = convertirFecha(e.detail['fecha']).formatoTicket;
   document.querySelector('dialog-ticket').estado = e.detail['estado'];
   document.querySelector('dialog-ticket').idPedido = e.detail['identificador'];
-  document.querySelector('dialog-ticket').nombre = perfil.getNombre()
+  document.querySelector('dialog-ticket').nombre = perfil.getNombre();
 });
 
 function convertirFecha(textoFecha, { sigloCorto = 2000, locale = 'es-MX' } = {}) {
@@ -388,17 +435,64 @@ function convertirFecha(textoFecha, { sigloCorto = 2000, locale = 'es-MX' } = {}
 }
 
 document.addEventListener('add-producto', (e) => {
+  mostrarAviso('Sa ha añadido ' + e.detail.nombre);
   carrito.total += Number(e.detail.precio);
   carrito.articulos += 1;
-  document.querySelector('.compra').classList.toggle('ocultar', carrito.articulos < 1);
+  const existente = carrito.comidas.find((item) => item.nombre === e.detail.nombre);
+
+  if (existente) {
+    existente.cantidad += 1;
+  } else {
+    carrito.comidas.push({
+      nombre: e.detail.nombre,
+      precio: Number(e.detail.precio),
+      cantidad: 1,
+    });
+  }
+  generarItems(document.querySelector('.pedido__contenido'));
+  pintarCarrito();
+});
+
+document.addEventListener('item-sumado', (e) => {
+  carrito.total += Number(e.detail.precio);
+  carrito.articulos += 1;
+  const existente = carrito.comidas.find((item) => item.nombre === e.detail.nombre);
+
+  if (existente) {
+    existente.cantidad += 1;
+  } else {
+    carrito.comidas.push({
+      nombre: e.detail.nombre,
+      precio: Number(e.detail.precio),
+      cantidad: 1,
+    });
+  }
+  pintarCarrito();
+});
+
+document.addEventListener('item-restado', (e) => {
+  carrito.total -= Number(e.detail.precio);
+  carrito.articulos -= 1;
+  const existente = carrito.comidas.find((item) => item.nombre === e.detail.nombre);
+
+  if (existente) {
+    existente.cantidad -= 1;
+  } 
+  
   pintarCarrito();
 });
 
 function pintarCarrito() {
+  document.querySelector('.compra').classList.toggle('ocultar', carrito.articulos < 1);
+  document.querySelector('.final_precio').classList.toggle('mostrar', carrito.articulos > 0);
   const precio = document.querySelector('#precio');
+  const precio_desk = document.querySelector('#precio_desk');
   const articulos = document.querySelector('#articulo');
+  const articulos_desk = document.querySelector('#articulos_desk');
   precio.textContent = `$ ${carrito.total}`;
+  precio_desk.textContent = `$ ${carrito.total}`;
   articulos.textContent = `${carrito.articulos} articulos`;
+  articulos_desk.textContent = `${carrito.articulos} articulos`;
 }
 
 function pintarPerfil() {
@@ -446,4 +540,4 @@ function mostrarAviso(mensaje, { tipo = 'info', duracion = 1500 } = {}) {
   return popup;
 }
 
-generarMenu()
+generarMenu();

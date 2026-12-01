@@ -708,6 +708,121 @@ footer {
   margin-left: 20px;
 }
 
+.pedido {
+  display: none;
+  height: auto;
+  padding: 0.3rem 0.6rem;
+  border: 3px solid black;
+  box-shadow: 5px 5px;
+  border-radius: 8px;
+
+  hr {
+    border: none;
+    border-top: 2px dashed black;
+    margin-top: 8px;
+  }
+
+  .final_precio {
+    display: none;
+    gap: 15px;
+
+    &.mostrar{
+      display:flex
+    }
+
+    hr {
+      border: none;
+      border-top: 2px dashed black;
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    div {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    button {
+      background-image: var(--efecto-comic);
+      background-size: 1vh 1vh;
+      background-color: var(--color-orange);
+      border: 2px solid;
+      box-shadow: 3px 3px;
+      font-weight: 700;
+      padding: 0.4rem 1rem;
+      border-radius: 6px;
+
+      &:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: var(--sombra-media-hover);
+      }
+
+      &:active {
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0 var(--ink);
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
+      }
+    }
+    flex-flow: column;
+  }
+
+  .pedido__top {
+    display: flex;
+    align-items: center;
+
+    h3 {
+      margin-right: auto;
+    }
+
+    p {
+      color: var(--color-orange);
+      background-color: rgba(253, 228, 181, 0.593);
+      border-radius: 16px;
+      padding: 0.5rem;
+    }
+
+    functional-card {
+      margin-left: 20px;
+      width: 60px;
+    }
+  }
+
+  .pedido__contenido {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 6px 0;
+
+    @keyframes itemEntrar {
+      from {
+        opacity: 0;
+        transform: translateX(12px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    @keyframes cantidadPulso {
+      0% {
+        transform: scale(1);
+      }
+      45% {
+        transform: scale(1.18);
+        color: var(--accent, #e04f24);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+  }
+}
+
 @media (min-width: 770px) {
   #menu-hamburguesa {
     display: none;
@@ -727,20 +842,55 @@ footer {
     display: flex;
   }
 
-  .usuario{
+  .usuario {
     display: grid;
     grid-template-columns: 400px 1fr;
     grid-template-rows: 1fr;
-    grid-template-areas: 
-    "perfil pedidos";
+    grid-template-areas: 'perfil pedidos';
 
-    .perfil{
+    .perfil {
       grid-area: perfil;
     }
 
-    .pedidos{
+    .pedidos {
       grid-area: pedidos;
     }
   }
 
+
+  .compra{
+    display: none;
+    opacity: 0;
+  }
+
+
+  .contenido_menu {
+    margin-top: 30px;
+    display: grid;
+    grid-template-columns: 1fr 500px;
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+    grid-template-areas:
+      'menu pedido'
+      'menu pedido';
+
+    .pedido {
+      grid-area: pedido;
+      align-self: start;
+    }
+
+    .menu {
+      grid-area: menu;
+    }
+  }
+
+  .pedido {
+    grid-area: pedido;
+    display: block;
+    align-self: start;
+    position: sticky;
+    top: 96px; /* Alto aproximado del header + margen */
+    max-height: calc(100vh - 116px);
+    overflow-y: auto;
+  }
 }
