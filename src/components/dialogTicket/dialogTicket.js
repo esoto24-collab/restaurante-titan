@@ -29,6 +29,7 @@ template.innerHTML = /* html */ `
          <div class="ticket__footer">
           <h3>Gracias por vivir</h3>
           <div class="barcode-fake" aria-label="Código de barras"></div>
+          <button id="btn_cerrar">Cerrar</button>
         </div>
     </dialog>`;
 
@@ -48,8 +49,12 @@ class DialogTicket extends HTMLElement {
 
   enlazarEventos() {
     const cerrar = this.shadowRoot.querySelector('#cerrar');
-
+    const btnCerrar = this.shadowRoot.querySelector('#btn_cerrar');
     cerrar.addEventListener('click', () => {
+      this.close();
+    });
+
+    btnCerrar.addEventListener('click', () => {
       this.close();
     });
   }

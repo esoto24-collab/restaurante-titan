@@ -2,7 +2,7 @@ import '../components/formCampo/formCampo.js';
 
 const campos = [
   {
-    identificador: 'nombre-completo',
+    identificador: 'nombre',
     nombre: 'Nombre completo',
     tipo: 'text',
     ejemplo: 'Ej. Ana Pérez',

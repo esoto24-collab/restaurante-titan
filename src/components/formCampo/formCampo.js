@@ -1,6 +1,6 @@
 import styles from './formCampo.css' with { type: 'css' };
 
-const PATRON_SOLO_LETRAS = '^[A-Za-zÀ-ÿ\\u00f1\\u00d1\\s\'\\-]+$';
+const PATRON_SOLO_LETRAS = "^[A-Za-zÀ-ÿ\\u00f1\\u00d1\\s'\\-]+$";
 
 const template = document.createElement('template');
 template.innerHTML = /* html */ `
@@ -41,16 +41,16 @@ class FormCampo extends HTMLElement {
     const span = html.querySelector('span');
     span.id = this.getAttribute('error') ?? 'error-campo-msg';
 
-    if(this.getAttribute("tipo")=="text"){
-      input.pattern=PATRON_SOLO_LETRAS
+    if (this.getAttribute('tipo') == 'text') {
+      input.pattern = PATRON_SOLO_LETRAS;
     }
 
     this.shadowRoot.appendChild(html);
 
-    this.enlazarEventos()
+    this.enlazarEventos();
   }
 
-  enlazarEventos(){
+  enlazarEventos() {
     const input = this.shadowRoot.querySelector('input');
     const span = this.shadowRoot.querySelector('span');
 
@@ -94,7 +94,7 @@ class FormCampo extends HTMLElement {
   }
 
   static get observedAttributes() {
-    return ['identificador', 'nombre', 'nombre', 'tipo', 'ejemplo', 'error', 'minimo', 'maximo'];
+    return ['identificador', 'nombre', 'nombre', 'tipo', 'ejemplo', 'error', 'minimo', 'maximo','valor'];
   }
 
   get identificador() {
@@ -153,6 +153,14 @@ class FormCampo extends HTMLElement {
     this.setAttribute('maximo', value);
   }
 
+  get valor() {
+    return this.getAttribute('valor');
+  }
+
+  set valor(value) {
+    this.setAttribute('valor', value);
+  }
+
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue === newValue) return;
 
@@ -186,6 +194,9 @@ class FormCampo extends HTMLElement {
         break;
       case 'maximo':
         input.maxLength = Number(newValue) || 99;
+        break;
+      case "valor":
+        input.value = newValue
         break;
     }
   }

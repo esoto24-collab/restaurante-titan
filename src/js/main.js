@@ -8,6 +8,7 @@ import '../components/opcionCategoria/opcionCategoria.js';
 import '../components/comidaCard/comidaCard.js';
 import '../components/ticketCard/ticketCard.js';
 import '../components/dialogTicket/dialogTicket.js';
+import '../components/perfilCard/perfilCard.js';
 
 import { generarRedesSociales } from './redesSociales.js';
 import { generarCategorias } from './categorias.js';
@@ -15,6 +16,12 @@ import { generarComidas } from './comidas.js';
 import { generarCamposCrear } from './camposCrear.js';
 import { generarCamposIniciar } from './camposIniciar.js';
 import { generarTickets } from './tickets.js';
+
+let perfil = {
+  nombre: 'Jesus Ivan',
+  correo: 'jesusivan@mail.com',
+  fechaNacimiento: '10/11/1996',
+};
 
 const btnTema = document.querySelector('#tema');
 const btnMenuHamburguesa = document.querySelector('#menu-hamburguesa');
@@ -119,36 +126,33 @@ const vistas = {
       </form>
   `,
   perfil: () => `
+    <dialog id="editar_perfil" class="formulario_flotante">
+      <h2>Editar Perfil</h2>
+      <div class="opciones">
+        <button>Editar</button>
+        <button>Cancelar</button>
+      </div>
+    </dialog>
+    <dialog class="confirmacion" id="borrar_perfil">
+      <h3>¿Quieres borrar tu perfil?</h3>
+      <div>
+        <button id="si">Si</button>
+        <button id="no">No</button>
+      </div>
+    </dialog>
     <dialog-ticket></dialog-ticket>
-    <div class="perfil">
-      <div class="perfil__nombre">
-          <functional-card
-            imagen="/src/assets/svg/user.svg"
-          ></functional-card>
-          <h3>Jesus Ivan</h3>
-      </div>
-      <hr />
-      <div class="perfil__informacion">
-          <div class="perfil__dato">
-            <em>Correo</em>
-            <p>Jesusivan@mail.com</p>
-          </div>
-          <div class="perfil__dato">
-            <em>Fecha Nacimiento</em>
-            <p>11 noviembre de 2026</p>
-          </div>
-          <hr class="dash" />
-          <button>Editar</button>
-        </div>
-      </div>
+      <perfil-card class="perfil" id="perfil"></perfil-card>
       <div class="pedidos" id="pedidos">
         <h2>Pedidos</h2>
-
       </div>
   `,
 };
 
 function navegarA(nombreVista) {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth',
+  });
   const render = vistas[nombreVista];
   if (!render) return;
 
@@ -191,7 +195,38 @@ function generarPerfil() {
   navegarA('perfil');
   const pedidos = document.querySelector('#pedidos');
   const main = document.querySelector('main');
+  const dialogBorrar = document.querySelector('#borrar_perfil');
+  const dialogEditar = document.querySelector('#editar_perfil');
+  dialogEditar.insertBefore(generarCamposCrear(),dialogEditar.querySelector("div"))
   if (main) main.className = 'usuario';
+  const contenedorPerfil = main.querySelector('#perfil');
+  contenedorPerfil.nombre = perfil?.nombre ?? 'EY';
+  contenedorPerfil.correo = perfil?.correo ?? 'EY';
+  contenedorPerfil.fechaNacimiento = convertirFecha(
+    perfil?.fechaNacimiento ?? '1/1/1'
+  ).fecha_nacimiento;
+  document?.addEventListener('borrar-perfil', () => {
+    dialogBorrar?.showModal();
+  });
+
+  document?.addEventListener('editar-perfil', (e) => {
+    dialogEditar?.showModal();
+    //alert(e.detail.nombre)
+    dialogEditar.querySelector('form-campo[identificador="nombre"]').valor = perfil.nombre
+    dialogEditar.querySelector('form-campo[identificador="correo"]').valor = perfil.correo
+    dialogEditar.querySelector('form-campo[identificador="fecha-nacimiento"]').valor = "2026-10-20"
+  });
+
+  dialogBorrar?.querySelector('#si').addEventListener('click', () => {
+    dialogBorrar?.close();
+    generarInicio();
+    perfil = null;
+  });
+
+  dialogBorrar?.querySelector('#no').addEventListener('click', () => {
+    dialogBorrar.close();
+  });
+
   pedidos?.appendChild(generarTickets());
 }
 
@@ -217,25 +252,17 @@ opcionIniciarSesion?.addEventListener('click', () => {
 
 opcionPerfil?.addEventListener('click', () => {
   generarPerfil();
+  console.log('error');
   cambiarEstadoMenu(true);
 });
-
-generarPerfil();
 
 document.addEventListener('click-ticket', (e) => {
   document.querySelector('dialog-ticket')?.open();
   document.querySelector('dialog-ticket').total = e.detail['total'];
   document.querySelector('dialog-ticket').fecha = convertirFecha(e.detail['fecha']).formatoTicket;
   document.querySelector('dialog-ticket').estado = e.detail['estado'];
-  document.querySelector('dialog-ticket').idPedido = e.detail["identificador"];
+  document.querySelector('dialog-ticket').idPedido = e.detail['identificador'];
 });
-
-/*
-dialog?.addEventListener('click', (e) => {
-  if (e.target === dialog) dialog.close();
-});
-
-*/
 
 function convertirFecha(textoFecha, { sigloCorto = 2000, locale = 'es-MX' } = {}) {
   const limpia = textoFecha.trim().replace(/\s*\/\s*/g, '/');
@@ -273,7 +300,7 @@ function convertirFecha(textoFecha, { sigloCorto = 2000, locale = 'es-MX' } = {}
   const nombreMes = capitalizar(new Intl.DateTimeFormat(locale, { month: 'long' }).format(fecha));
 
   const formatoTicket = `${diaSemana}, ${nombreMes} ${dia}, ${anio}`;
-
+  const fecha_nacimiento = `${dia} de ${nombreMes} de ${anio}`;
   return {
     dia,
     mes,
@@ -282,7 +309,10 @@ function convertirFecha(textoFecha, { sigloCorto = 2000, locale = 'es-MX' } = {}
     nombreMes,
     formatoTicket,
     date: fecha,
+    fecha_nacimiento,
   };
 }
+
+generarPerfil();
 
 console.log('script completo, listeners registrados');
