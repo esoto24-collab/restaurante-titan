@@ -726,8 +726,8 @@ footer {
     display: none;
     gap: 15px;
 
-    &.mostrar{
-      display:flex
+    &.mostrar {
+      display: flex;
     }
 
     hr {
@@ -823,6 +823,14 @@ footer {
   }
 }
 
+#opcion-perfil {
+  display: none;
+
+  &.mostrar {
+    display: flex;
+  }
+}
+
 @media (min-width: 770px) {
   #menu-hamburguesa {
     display: none;
@@ -837,9 +845,16 @@ footer {
   }
 
   .botones__registro,
-  .navbar,
-  #nav_perfil {
+  .navbar{
     display: flex;
+  }
+
+  #nav_perfil {
+    display: none;
+
+    &.mostrar {
+      display:flex;
+    }
   }
 
   .usuario {
@@ -857,12 +872,10 @@ footer {
     }
   }
 
-
-  .compra{
+  .compra {
     display: none;
     opacity: 0;
   }
-
 
   .contenido_menu {
     margin-top: 30px;
@@ -885,11 +898,12 @@ footer {
   }
 
   .pedido {
+    padding: 1rem 2rem;
     grid-area: pedido;
     display: block;
     align-self: start;
     position: sticky;
-    top: 96px; /* Alto aproximado del header + margen */
+    top: 96px;
     max-height: calc(100vh - 116px);
     overflow-y: auto;
   }

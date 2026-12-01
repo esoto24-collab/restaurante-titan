@@ -49,6 +49,10 @@ export function generarCategorias() {
     categoriaCard.disponibles = categoria["disponibles"]
     categoriaCard.imagen = categoria["imagen"]
     contenedor.appendChild(categoriaCard);
+
+    categoriaCard.addEventListener("click",()=>{
+      
+    })
   });
   return contenedor
 }

@@ -19,15 +19,35 @@
     transform 140ms ease;
 }
 
-:host(:hover) {
-  background-color: var(--color-yellow, yellow);
-  box-shadow: 5px 5px 0 var(--element-color-black, #000);
-  transform: translate(-2px, -2px);
-}
+
 
 :host(.activa) {
   background-color: var(--color-yellow, yellow);
   background-image: radial-gradient(rgba(0, 0, 0, 0.34) 0.35px, transparent 1.5px);
   box-shadow: 2px 2px 0 var(--element-color-black, #000);
   transform: translate(1px, 1px);
+}
+
+
+.opcion {
+  background-color: var(--color-orange);
+  background-image: var(--efecto-comic);
+  background-size: 1vh 1vh;
+  color: #111;
+  border: none;
+  padding: 0.2rem 0.8rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.140s ease, transform 0.140s ease;
+}
+
+.opcion:active {
+  transform: scale(0.97);
+}
+
+
+:host(.activa) .opcion,
+:host([aria-pressed="true"]) .opcion {
+  background-color: var(--color-yellow);
 }
