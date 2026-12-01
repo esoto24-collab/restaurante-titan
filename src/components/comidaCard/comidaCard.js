@@ -12,7 +12,7 @@ template.innerHTML = /* html */ `
         <hr>
         <div>
             <strong>$120 MXN</strong>
-            <button>Añadir </button>
+            <button id="add">Añadir </button>
         </div>
     </div>
     `;
@@ -31,6 +31,24 @@ class ComidaCard extends HTMLElement {
     html.querySelector("strong").textContent = "$"+(this.getAttribute("precio") ?? "0")+ " MXN" 
     html.querySelector("img").src = this.getAttribute("imagen")
     this.shadowRoot.appendChild(html);
+    this.enlazarEventos()
+  }
+
+  enlazarEventos() {
+    const editar = this.shadowRoot.querySelector('#add');
+
+    editar.addEventListener('click', () => {
+      const evento = new CustomEvent('add-producto', {
+        detail: {
+          precio: this.precio,
+        },
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      });
+
+      this.dispatchEvent(evento)
+    });
   }
 
 
@@ -45,6 +63,10 @@ class ComidaCard extends HTMLElement {
 
   set descripcion(value) {
     this.setAttribute('descripcion', value);
+  }
+
+  get precio() {
+    return this.getAttribute('precio');
   }
 
   set precio(value) {

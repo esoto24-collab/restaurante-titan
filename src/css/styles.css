@@ -93,7 +93,7 @@ header {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  padding: 0.5rem 1rem;
+  padding: 0.25rem 0.5rem;
   background-color: var(--color-red-dark);
   border-bottom: var(--border-md);
 
@@ -291,6 +291,41 @@ footer {
     padding: 5px 10px;
     gap: 15px;
   }
+
+  .compra {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    background-color: var(--color-red);
+    border: 3px solid black;
+    margin: 10px;
+    padding: 10px;
+    border-radius: 16px;
+    z-index: 75;
+    display: flex;
+    justify-content: space-between;
+    color: white;
+
+    &.ocultar {
+      display: none;
+    }
+
+    .precio {
+      color: var(--color-yellow);
+      font-weight: 900;
+      font-size: x-large;
+    }
+
+    button {
+      background-color: var(--color-orange);
+      border: 2px solid;
+      box-shadow: 2px 2px;
+      border-radius: 6px;
+      padding: 0rem 2rem;
+    }
+  }
 }
 
 .formulario {
@@ -307,13 +342,14 @@ footer {
     max-width: 540px;
     min-width: 0;
     background-color: white;
-    border: 2px solid black;
+    border: 3px solid black;
     border-radius: 16px;
     padding: clamp(1rem, 4vw, 2rem);
     box-shadow: 6px 6px 0 var(--ink);
     display: flex;
     flex-direction: column;
     gap: clamp(1rem, 2.5vw, 1.5rem);
+    box-shadow: var(--sombra-grande);
 
     h1 {
       margin: 0;
@@ -554,7 +590,7 @@ footer {
   overflow: auto;
   overscroll-behavior: contain;
   overflow-y: auto;
-  width: clamp(300px,300px + 2vw, 800px);
+  width: clamp(300px, 300px + 2vw, 800px);
   padding: 1rem 2rem;
 
   &[open] {
@@ -617,4 +653,94 @@ footer {
       }
     }
   }
+}
+
+.navbar {
+  display: none;
+  color: var(--color-white);
+  ul {
+    list-style: none;
+    display: flex;
+    gap: 30px;
+
+    li {
+      font-weight: 600;
+      font-size: larger;
+      &:hover {
+        transform: translate(0px, -5px);
+      }
+    }
+  }
+}
+
+.botones__registro {
+  display: none;
+  gap: 20px;
+  margin-left: auto;
+
+  button {
+    background-color: var(--color-yellow);
+    border: 2px solid;
+    box-shadow: 3px 3px;
+    font-weight: 700;
+    padding: 0.4rem 1rem;
+    border-radius: 6px;
+
+    &:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: var(--sombra-media-hover);
+    }
+
+    &:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 2px;
+    }
+  }
+}
+
+#nav_perfil {
+  display: none;
+  margin-left: 20px;
+}
+
+@media (min-width: 770px) {
+  #menu-hamburguesa {
+    display: none;
+  }
+
+  header {
+    justify-content: start;
+  }
+
+  titan-titulo {
+    margin-right: auto;
+  }
+
+  .botones__registro,
+  .navbar,
+  #nav_perfil {
+    display: flex;
+  }
+
+  .usuario{
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    grid-template-rows: 1fr;
+    grid-template-areas: 
+    "perfil pedidos";
+
+    .perfil{
+      grid-area: perfil;
+    }
+
+    .pedidos{
+      grid-area: pedidos;
+    }
+  }
+
 }

@@ -52,25 +52,28 @@ class FormCampo extends HTMLElement {
 
   enlazarEventos() {
     const input = this.shadowRoot.querySelector('input');
+
+    input.addEventListener('input', () => this.validar());
+    input.addEventListener('change', () => this.validar());
+  }
+
+  validar() {
+    const input = this.shadowRoot.querySelector('input');
     const span = this.shadowRoot.querySelector('span');
 
-    const validar = () => {
-      if (input.validity.valid) {
-        span.textContent = '';
-        span.style.display = 'none';
-      } else {
-        span.textContent = this.obtenerMensajeError(input);
-        span.style.display = 'block';
-      }
-    };
+    if (!input || !span) return true;
 
-    const marcarInteraccion = () => {
-      this.setAttribute('data-interacted', 'true');
-      validar();
-    };
+    this.setAttribute('data-interacted', 'true');
 
-    input.addEventListener('input', marcarInteraccion);
-    input.addEventListener('change', marcarInteraccion);
+    if (input.validity.valid) {
+      span.textContent = '';
+      span.style.display = 'none';
+      return true;
+    }
+
+    span.textContent = this.obtenerMensajeError(input);
+    span.style.display = 'block';
+    return false;
   }
 
   obtenerMensajeError(input) {
@@ -94,7 +97,7 @@ class FormCampo extends HTMLElement {
   }
 
   static get observedAttributes() {
-    return ['identificador', 'nombre', 'nombre', 'tipo', 'ejemplo', 'error', 'minimo', 'maximo','valor'];
+    return ['identificador', 'nombre', 'nombre', 'tipo', 'ejemplo', 'error', 'minimo', 'maximo'];
   }
 
   get identificador() {
@@ -154,11 +157,17 @@ class FormCampo extends HTMLElement {
   }
 
   get valor() {
-    return this.getAttribute('valor');
+    const input = this.shadowRoot?.querySelector('input');
+    return input ? input.value : (this.getAttribute('valor') ?? '');
   }
 
   set valor(value) {
-    this.setAttribute('valor', value);
+    const limpio = value ?? '';
+    this.setAttribute('valor', limpio);
+    const input = this.shadowRoot?.querySelector('input');
+    if (input) {
+      input.value = limpio;
+    }
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
@@ -195,8 +204,8 @@ class FormCampo extends HTMLElement {
       case 'maximo':
         input.maxLength = Number(newValue) || 99;
         break;
-      case "valor":
-        input.value = newValue
+      case 'valor':
+        input.value = newValue;
         break;
     }
   }

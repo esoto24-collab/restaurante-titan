@@ -9,6 +9,7 @@ import '../components/comidaCard/comidaCard.js';
 import '../components/ticketCard/ticketCard.js';
 import '../components/dialogTicket/dialogTicket.js';
 import '../components/perfilCard/perfilCard.js';
+import '../components/avisoPop/avisoPop.js';
 
 import { generarRedesSociales } from './redesSociales.js';
 import { generarCategorias } from './categorias.js';
@@ -16,11 +17,12 @@ import { generarComidas } from './comidas.js';
 import { generarCamposCrear } from './camposCrear.js';
 import { generarCamposIniciar } from './camposIniciar.js';
 import { generarTickets } from './tickets.js';
+import { crearUsuario } from './factory.js';
 
-let perfil = {
-  nombre: 'Jesus Ivan',
-  correo: 'jesusivan@mail.com',
-  fechaNacimiento: '10/11/1996',
+let perfil = null;
+let carrito = {
+  articulos: 0,
+  total: 0,
 };
 
 const btnTema = document.querySelector('#tema');
@@ -34,10 +36,16 @@ const opcionMenu = document.querySelector('#opcion-menu');
 const opcionCrearCuenta = document.querySelector('#opcion-crear-cuenta');
 const opcionIniciarSesion = document.querySelector('#opcion-iniciar-sesion');
 
+const navInicio = document.querySelector('#nav_inicio');
+const navMenu = document.querySelector('#nav_menu');
+const navCrear = document.querySelector('#nav_crear');
+const navIniciar = document.querySelector('#nav_iniciar');
+const navPerfil = document.querySelector('#nav_perfil');
+
 const opcionPerfil = document.querySelector('#opcion-perfil');
 const root = document.documentElement;
 
-//document.querySelector('footer').prepend(generarRedesSociales());
+document.querySelector('footer').prepend(generarRedesSociales());
 
 function cambiarEstadoMenu(ocultar) {
   divBarraLateral.classList.toggle('ocultar', ocultar);
@@ -92,7 +100,7 @@ const vistas = {
   inicio: () => `
     <section class="hero">
       SIN COMIDA NO HAY GLORIA
-      <button>Ordenar</button>
+      <button id="ordenar">Ordenar</button>
     </section>
     <section class="tiposComidas" id="categorias">
       <div class="tiposComidas__informacion">
@@ -112,6 +120,13 @@ const vistas = {
       <opcion-categoria texto="Pizza"></opcion-categoria>
       <opcion-categoria texto="Papas"></opcion-categoria>
     </div>
+    <div class="compra ocultar">
+      <div>
+        <p class="articulos" id="articulo">0 articulos</p>
+        <p class="precio" id="precio">$120</p>
+      </div>
+      <button>Comprar</button>
+    </div>
   `,
   crearCuenta: () => `
       <form>
@@ -129,8 +144,8 @@ const vistas = {
     <dialog id="editar_perfil" class="formulario_flotante">
       <h2>Editar Perfil</h2>
       <div class="opciones">
-        <button>Editar</button>
-        <button>Cancelar</button>
+        <button id="confirmar_editar">Editar</button>
+        <button id="cancelar_editar">Cancelar</button>
       </div>
     </dialog>
     <dialog class="confirmacion" id="borrar_perfil">
@@ -159,13 +174,14 @@ function navegarA(nombreVista) {
   renderizarEnMain(render());
 }
 
-//navegarA('inicio');
-
 function generarInicio() {
   navegarA('inicio');
   const main = document.querySelector('main');
   if (main) main.className = 'inicio';
   document.querySelector('main')?.appendChild(generarCategorias());
+  main.querySelector('#ordenar')?.addEventListener('click', () => {
+    generarMenu();
+  });
 }
 
 function generarMenu() {
@@ -173,6 +189,8 @@ function generarMenu() {
   const main = document.querySelector('main');
   if (main) main.className = 'menu';
   document.querySelector('main')?.appendChild(generarComidas());
+  document.querySelector('.compra').classList.toggle('ocultar', carrito.articulos < 1);
+  pintarCarrito();
 }
 
 function generarCrearCuenta() {
@@ -181,6 +199,23 @@ function generarCrearCuenta() {
   const main = document.querySelector('main');
   if (main) main.className = 'formulario';
   form?.insertBefore(generarCamposCrear(), form.querySelector('button'));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const campos = [...form.querySelectorAll('form-campo')];
+    const todosValidos = campos.every((campo) => campo.validar());
+    mostrarAviso('Error no se han rellenado los campos', { tipo: 'error' });
+
+    if (!todosValidos) {
+      return;
+    }
+
+    const { nombre, correo, fechaNacimiento, telefono, password } = leerCamposFormulario(form);
+
+    const nuevoUsuario = crearUsuario(nombre, correo, fechaNacimiento, telefono, password);
+    perfil = nuevoUsuario;
+    mostrarAviso('¡Usuario Creado!', { tipo: 'exito' });
+    generarPerfil();
+  });
 }
 
 function generarIniciarSesion() {
@@ -189,6 +224,9 @@ function generarIniciarSesion() {
   const main = document.querySelector('main');
   if (main) main.className = 'formulario';
   form?.insertBefore(generarCamposIniciar(), form.querySelector('button'));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+  });
 }
 
 function generarPerfil() {
@@ -197,24 +235,27 @@ function generarPerfil() {
   const main = document.querySelector('main');
   const dialogBorrar = document.querySelector('#borrar_perfil');
   const dialogEditar = document.querySelector('#editar_perfil');
-  dialogEditar.insertBefore(generarCamposCrear(),dialogEditar.querySelector("div"))
+  dialogEditar.insertBefore(generarCamposCrear(), dialogEditar.querySelector('div'));
   if (main) main.className = 'usuario';
   const contenedorPerfil = main.querySelector('#perfil');
-  contenedorPerfil.nombre = perfil?.nombre ?? 'EY';
-  contenedorPerfil.correo = perfil?.correo ?? 'EY';
+  contenedorPerfil.nombre = perfil?.getNombre() ?? 'EY';
+  contenedorPerfil.correo = perfil?.getCorreo() ?? 'EY';
   contenedorPerfil.fechaNacimiento = convertirFecha(
-    perfil?.fechaNacimiento ?? '1/1/1'
+    perfil?.getFechaNacimiento() ?? '1/1/1'
   ).fecha_nacimiento;
-  document?.addEventListener('borrar-perfil', () => {
-    dialogBorrar?.showModal();
+
+  dialogEditar.querySelector('#confirmar_editar')?.addEventListener('click', () => {
+    dialogEditar?.close();
+    const { nombre, correo, fechaNacimiento, telefono} = leerCamposFormulario(dialogEditar);
+    perfil?.setNombre(nombre)
+    perfil?.setCorreo(correo)
+    perfil?.setFechaNacimiento(fechaNacimiento)
+    perfil?.setTelefono(telefono)
+    pintarPerfil();
   });
 
-  document?.addEventListener('editar-perfil', (e) => {
-    dialogEditar?.showModal();
-    //alert(e.detail.nombre)
-    dialogEditar.querySelector('form-campo[identificador="nombre"]').valor = perfil.nombre
-    dialogEditar.querySelector('form-campo[identificador="correo"]').valor = perfil.correo
-    dialogEditar.querySelector('form-campo[identificador="fecha-nacimiento"]').valor = "2026-10-20"
+  dialogEditar.querySelector('#cancelar_editar')?.addEventListener('click', () => {
+    dialogEditar?.close();
   });
 
   dialogBorrar?.querySelector('#si').addEventListener('click', () => {
@@ -256,23 +297,55 @@ opcionPerfil?.addEventListener('click', () => {
   cambiarEstadoMenu(true);
 });
 
+navInicio?.addEventListener("click",()=>{
+  generarInicio()
+})
+
+navCrear?.addEventListener("click",()=>{
+  generarCrearCuenta()
+})
+
+navIniciar?.addEventListener("click",()=>{
+    generarIniciarSesion()
+})
+
+navMenu?.addEventListener("click",()=>{
+  generarMenu()
+})
+
+navPerfil?.addEventListener("click",()=>{
+  generarPerfil()
+})
+
 document.addEventListener('click-ticket', (e) => {
   document.querySelector('dialog-ticket')?.open();
   document.querySelector('dialog-ticket').total = e.detail['total'];
   document.querySelector('dialog-ticket').fecha = convertirFecha(e.detail['fecha']).formatoTicket;
   document.querySelector('dialog-ticket').estado = e.detail['estado'];
   document.querySelector('dialog-ticket').idPedido = e.detail['identificador'];
+  document.querySelector('dialog-ticket').nombre = perfil.getNombre()
 });
 
 function convertirFecha(textoFecha, { sigloCorto = 2000, locale = 'es-MX' } = {}) {
-  const limpia = textoFecha.trim().replace(/\s*\/\s*/g, '/');
-  const partes = limpia.split('/');
-
-  if (partes.length !== 3) {
+  if (typeof textoFecha !== 'string' || !textoFecha.trim()) {
     throw new Error(`Formato de fecha inválido: "${textoFecha}"`);
   }
 
-  const [diaStr, mesStr, anioStr] = partes;
+  const limpia = textoFecha.trim();
+  let diaStr;
+  let mesStr;
+  let anioStr;
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(limpia)) {
+    [anioStr, mesStr, diaStr] = limpia.split('-');
+  } else {
+    const partes = limpia.replace(/\s*\/\s*/g, '/').split('/');
+    if (partes.length !== 3) {
+      throw new Error(`Formato de fecha inválido: "${textoFecha}"`);
+    }
+    [diaStr, mesStr, anioStr] = partes;
+  }
+
   const dia = Number(diaStr);
   const mes = Number(mesStr);
   let anio = Number(anioStr);
@@ -301,6 +374,7 @@ function convertirFecha(textoFecha, { sigloCorto = 2000, locale = 'es-MX' } = {}
 
   const formatoTicket = `${diaSemana}, ${nombreMes} ${dia}, ${anio}`;
   const fecha_nacimiento = `${dia} de ${nombreMes} de ${anio}`;
+
   return {
     dia,
     mes,
@@ -313,6 +387,63 @@ function convertirFecha(textoFecha, { sigloCorto = 2000, locale = 'es-MX' } = {}
   };
 }
 
-generarPerfil();
+document.addEventListener('add-producto', (e) => {
+  carrito.total += Number(e.detail.precio);
+  carrito.articulos += 1;
+  document.querySelector('.compra').classList.toggle('ocultar', carrito.articulos < 1);
+  pintarCarrito();
+});
 
-console.log('script completo, listeners registrados');
+function pintarCarrito() {
+  const precio = document.querySelector('#precio');
+  const articulos = document.querySelector('#articulo');
+  precio.textContent = `$ ${carrito.total}`;
+  articulos.textContent = `${carrito.articulos} articulos`;
+}
+
+function pintarPerfil() {
+  const contenedorPerfil = document.querySelector('#perfil');
+  contenedorPerfil.nombre = perfil.getNombre();
+}
+
+function leerCamposFormulario(contenedor) {
+  const obtenerValor = (id) =>
+    contenedor.querySelector(`form-campo[identificador="${id}"]`)?.valor ?? '';
+
+  return {
+    nombre: obtenerValor('nombre'),
+    correo: obtenerValor('correo'),
+    fechaNacimiento: obtenerValor('fecha-nacimiento'),
+    telefono: obtenerValor('telefono'),
+    password: obtenerValor('password'),
+  };
+}
+
+document?.addEventListener('borrar-perfil', () => {
+  const dialogBorrar = document.querySelector('#borrar_perfil');
+  dialogBorrar?.showModal();
+});
+
+document?.addEventListener('editar-perfil', () => {
+  const dialogEditar = document.querySelector('#editar_perfil');
+  dialogEditar?.showModal();
+  dialogEditar.querySelector('form-campo[identificador="nombre"]').valor = perfil.getNombre();
+  dialogEditar.querySelector('form-campo[identificador="correo"]').valor = perfil.getCorreo();
+  dialogEditar.querySelector('form-campo[identificador="fecha-nacimiento"]').valor =
+    perfil.getFechaNacimiento();
+  dialogEditar.querySelector('form-campo[identificador="telefono"]').valor = perfil.getTelefono();
+});
+
+function mostrarAviso(mensaje, { tipo = 'info', duracion = 1500 } = {}) {
+  document.querySelector('aviso-pop')?.cerrar();
+
+  const popup = document.createElement('aviso-pop');
+  popup.setAttribute('mensaje', mensaje);
+  popup.setAttribute('tipo', tipo);
+  popup.setAttribute('duracion', String(duracion));
+
+  document.body.appendChild(popup);
+  return popup;
+}
+
+generarMenu()

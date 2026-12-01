@@ -1,6 +1,6 @@
 :host {
   background-color: var(--color-yellow);
-  width: clamp(42px, 5vw + 1.5rem, 60px);
+  width: clamp(42px, 5vw + 1.5rem, 55px);
   aspect-ratio: 1 / 1;
   border: var(--border-md);
   display: flex;

@@ -8,7 +8,7 @@ template.innerHTML = /* html */ `
             id="cerrar"
         ></functional-card>
         <h2>Detalles de compra</h2>
-        <p>Orden #<span id="pedido"></span> para <span>Jesus Ivan</span></p>
+        <p>Orden #<span id="pedido"></span> para <span id="nombre">Jesus Ivan</span></p>
         <p id="fecha"></p>
         <p id="estado"></p>
         <table>
@@ -68,7 +68,11 @@ class DialogTicket extends HTMLElement {
   }
 
   static get observedAttributes() {
-    return ['total', 'fecha', 'estado', 'idpedido'];
+    return ['total', 'fecha', 'estado', 'idpedido','nombre'];
+  }
+
+  set nombre(value){
+    this.setAttribute('nombre', value);
   }
 
   set total(value) {
@@ -136,6 +140,7 @@ class DialogTicket extends HTMLElement {
     const fecha = this.shadowRoot.querySelector('#fecha');
     const estado = this.shadowRoot.querySelector('#estado');
     const pedido = this.shadowRoot.querySelector('#pedido');
+    const nombre = this.shadowRoot.querySelector('#nombre');
     switch (name) {
       case 'total':
         total.textContent = '$' + (newValue ?? '0');
@@ -149,6 +154,9 @@ class DialogTicket extends HTMLElement {
       case 'idpedido':
         pedido.textContent = newValue ?? "0";
         this.renderizarProductos();
+        break;
+      case 'nombre':
+        nombre.textContent = newValue
         break;
     }
   }

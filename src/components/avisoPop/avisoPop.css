@@ -1,0 +1,85 @@
+:host {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 250;
+  display: block;
+  pointer-events: none;
+}
+
+.aviso {
+  pointer-events: auto;
+  min-width: 240px;
+  max-width: min(90vw, 360px);
+  padding: 0.85rem 1.1rem;
+  background-color: var(--color-orange, #ea7e1f);
+  color: #000000;
+  border: var(--border-md, 3px solid #000000);
+  border-radius: 12px;
+  box-shadow: var(--sombra-media, 3px 3px 0 #000000);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  animation: entrarAviso 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Éxito: verde */
+:host([tipo='exito']) .aviso {
+  background-color: #22c55e;
+  color: #052e16;
+}
+
+/* Advertencia: amarillo */
+:host([tipo='advertencia']) .aviso {
+  background-color: var(--color-yellow, #f0c62d);
+  color: #1c1917;
+}
+
+/* Error / malo: rojo */
+:host([tipo='error']) .aviso {
+  background-color: var(--color-red, #dc2626);
+  color: #ffffff;
+}
+
+/* Animación de salida */
+.aviso.saliendo {
+  animation: salirAviso 0.22s ease-in forwards;
+  pointer-events: none;
+}
+
+button {
+  background: transparent;
+  border: none;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: inherit;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+@keyframes entrarAviso {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes salirAviso {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.95);
+  }
+}
+

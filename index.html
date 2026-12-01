@@ -10,6 +10,17 @@
   <body>
     <header>
       <titan-titulo></titan-titulo>
+      <nav class="navbar">
+        <ul>
+          <li id="nav_inicio">Inicio</li>
+          <li id="nav_menu">Menu</li>
+          <li id="nav_menu">Estadisticas</li>
+        </ul>
+      </nav>
+      <div class="botones__registro">
+          <button id="nav_crear">Crear Cuenta</button>
+          <button id="nav_iniciar">Iniciar Sesion</button>
+      </div>
       <div class="botones-especiales">
         <functional-card
           class="botones-especiales__tema ocultar"
@@ -17,6 +28,7 @@
           id="tema"
         ></functional-card>
         <functional-card id="menu-hamburguesa" imagen="/src/assets/svg/menu.svg"></functional-card>
+        <functional-card id="nav_perfil" imagen="/src/assets/svg/user.svg"></functional-card>
       </div>
     </header>
     <main id="contenido-main"></main>
