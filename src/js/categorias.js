@@ -1,4 +1,5 @@
 import '../components/categoriaCard/categoriaCard.js';
+import { generarMenu } from './navegacion.js';
 
 const categorias = [
   {
@@ -51,7 +52,7 @@ export function generarCategorias() {
     contenedor.appendChild(categoriaCard);
 
     categoriaCard.addEventListener("click",()=>{
-      
+      generarMenu(categoria["nombre"])
     })
   });
   return contenedor

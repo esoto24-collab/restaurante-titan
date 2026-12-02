@@ -18,7 +18,7 @@
           <li id="nav_menu">Estadisticas</li>
         </ul>
       </nav>
-      <div class="botones__registro">
+      <div class="botones__registro" id="botones_registro">
           <button id="nav_crear">Crear Cuenta</button>
           <button id="nav_iniciar">Iniciar Sesion</button>
       </div>
@@ -65,6 +65,7 @@
       <ul>
         <li>
           <opcion-menu
+            class="cuentas"
             id="opcion-crear-cuenta"
             imagen="/src/assets/svg/crear-cuenta.svg"
             texto="Crear cuenta"
@@ -73,6 +74,7 @@
         </li>
         <li>
           <opcion-menu
+            class="cuentas"
             id="opcion-iniciar-sesion"
             imagen="/src/assets/svg/log-in.svg"
             texto="Iniciar Sesion"
@@ -98,7 +100,8 @@
         </li>
         <li>
           <opcion-menu
-            id="opcion-crear-cuenta"
+            class="cuentas"
+            id="opcion-salir-cuenta"
             imagen="/src/assets/svg/stats.svg"
             texto="Salir"
           >

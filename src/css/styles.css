@@ -284,14 +284,6 @@ footer {
     flex-wrap: wrap;
   }
 
-  .comidas {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-    padding: 5px 10px;
-    gap: 15px;
-  }
-
   .compra {
     position: fixed;
     bottom: 0;
@@ -831,6 +823,40 @@ footer {
   }
 }
 
+.cuentas.ocultar{
+  display: none;
+}
+
+.cuentas.mostrar{
+  display: flex;
+}
+
+#opcion-salir-cuenta{
+  display: none;
+
+  &.mostrar{
+    display: flex;
+  }
+}
+
+.contenido_menu {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  padding-bottom: 5rem;
+}
+
+.comidas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem;
+}
+
 @media (min-width: 770px) {
   #menu-hamburguesa {
     display: none;
@@ -844,8 +870,7 @@ footer {
     margin-right: auto;
   }
 
-  .botones__registro,
-  .navbar{
+  .navbar {
     display: flex;
   }
 
@@ -853,7 +878,16 @@ footer {
     display: none;
 
     &.mostrar {
-      display:flex;
+      display: flex;
+      margin-left: auto;
+    }
+  }
+
+  .botones__registro {
+    display: flex;
+
+    &.ocultar {
+      display: none;
     }
   }
 
@@ -878,22 +912,28 @@ footer {
   }
 
   .contenido_menu {
+    width: 100%;
     margin-top: 30px;
     display: grid;
-    grid-template-columns: 1fr 500px;
-    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(400px, 620px);
     gap: 20px;
-    grid-template-areas:
-      'menu pedido'
-      'menu pedido';
+    grid-template-areas: 'menu pedido';
 
     .pedido {
       grid-area: pedido;
       align-self: start;
+      width: 100%;
+      min-width: 0;
     }
 
-    .menu {
+    .comidas {
       grid-area: menu;
+      width: 100%;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+      padding: 5px 10px;
+      gap: 15px;
     }
   }
 

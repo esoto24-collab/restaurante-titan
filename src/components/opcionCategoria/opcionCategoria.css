@@ -35,8 +35,8 @@
   background-size: 1vh 1vh;
   color: #111;
   border: none;
-  padding: 0.2rem 0.8rem;
-  border-radius: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.2rem;
   cursor: pointer;
   font-weight: 600;
   transition: background-color 0.140s ease, transform 0.140s ease;

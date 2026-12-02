@@ -24,3 +24,5 @@ export function limpiarCarrito() {
   carrito.total = 0;
   carrito.comidas = [];
 }
+
+export let usuarios = []

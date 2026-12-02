@@ -6,7 +6,7 @@ import { generarTickets } from './tickets.js';
 import { crearUsuario } from './factory.js';
 import { generarOpcionesCategoria } from './opcionesCategoria.js';
 
-import { perfil,carrito,setPerfil } from './estado.js';
+import { perfil, carrito, setPerfil, usuarios } from './estado.js';
 import { convertirFecha, mostrarAviso } from './helpers.js';
 
 const vistas = {
@@ -99,6 +99,7 @@ const vistas = {
 };
 
 function navegarA(nombreVista) {
+  pintarOpciones();
   window.scrollTo({
     top: 0,
     behavior: 'smooth',
@@ -128,16 +129,15 @@ export function generarInicio() {
   main.querySelector('#ordenar')?.addEventListener('click', () => {
     generarMenu();
   });
-  document.querySelector('#opcion-perfil').classList.toggle('mostrar', perfil != null);
-  document.querySelector('#nav_perfil').classList.toggle('mostrar', perfil != null);
 }
 
-export function generarMenu() {
+export function generarMenu(categoria) {
+  console.log(categoria);
   navegarA('menu');
   const main = document.querySelector('main');
   if (main) main.className = 'menu';
-  generarOpcionesCategoria(document.querySelector('.opciones-categorias'));
-  document.querySelector('.contenido_menu')?.appendChild(generarComidas());
+  generarOpcionesCategoria(document.querySelector('.opciones-categorias'), categoria);
+  document.querySelector('.contenido_menu')?.appendChild(generarComidas(categoria));
   document.querySelector('.compra').classList.toggle('ocultar', carrito.articulos < 1);
 
   document.querySelector('#eliminarPedido').addEventListener('click', () => {
@@ -151,8 +151,6 @@ export function generarMenu() {
 
   if (carrito.articulos > 0) generarItems(document.querySelector('.pedido__contenido'));
   pintarCarrito();
-  document.querySelector('#opcion-perfil').classList.toggle('mostrar', perfil != null);
-  document.querySelector('#nav_perfil').classList.toggle('mostrar', perfil != null);
 }
 
 export function generarItems(contenedor) {
@@ -186,11 +184,10 @@ export function generarCrearCuenta() {
     const { nombre, correo, fechaNacimiento, telefono, password } = leerCamposFormulario(form);
 
     const nuevoUsuario = crearUsuario(nombre, correo, fechaNacimiento, telefono, password);
-    setPerfil(nuevoUsuario)
+    setPerfil(nuevoUsuario);
+    usuarios.push(nuevoUsuario);
     mostrarAviso('¡Usuario Creado!', { tipo: 'exito' });
     generarPerfil();
-    document.querySelector('#opcion-perfil').classList.toggle('mostrar', perfil != null);
-    document.querySelector('#nav_perfil').classList.toggle('mostrar', perfil != null);
   });
 }
 
@@ -199,9 +196,42 @@ export function generarIniciarSesion() {
   const form = document.querySelector('form');
   const main = document.querySelector('main');
   if (main) main.className = 'formulario';
-  form?.insertBefore(generarCamposIniciar(), form.querySelector('button'));
-  form.addEventListener('submit', (e) => {
+  if (form) {
+    const boton = form.querySelector('button');
+    form.insertBefore(generarCamposIniciar(), boton);
+  }
+  form?.addEventListener('submit', (e) => {
     e.preventDefault();
+
+    const campos = [...form.querySelectorAll('form-campo')];
+    const todosValidos = campos.every((campo) => campo.validar());
+
+    if (!todosValidos) {
+      mostrarAviso('Error: no se han rellenado los campos correctamente.', { tipo: 'error' });
+      return;
+    }
+
+    const { correo, password } = leerCamposFormulario(form);
+    const correoLimpio = correo.trim().toLowerCase();
+
+    const usuarioEncontrado = usuarios.find(
+      (usuario) => usuario.getCorreo().trim().toLowerCase() === correoLimpio
+    );
+
+    if (!usuarioEncontrado) {
+      mostrarAviso('No existe una cuenta registrada con ese correo.', { tipo: 'error' });
+      return;
+    }
+
+    if (usuarioEncontrado.getPassword() !== password) {
+      mostrarAviso('La contraseña no es correcta.', { tipo: 'error' });
+      return;
+    }
+
+    mostrarAviso('Sesión iniciada correctamente.', { tipo: 'exito' });
+    console.log(usuarioEncontrado.getNombre());
+    setPerfil(usuarioEncontrado);
+    generarInicio();
   });
 }
 
@@ -236,8 +266,8 @@ export function generarPerfil() {
 
   dialogBorrar?.querySelector('#si').addEventListener('click', () => {
     dialogBorrar?.close();
+    setPerfil(null);
     generarInicio();
-    setPerfil(null)
   });
 
   dialogBorrar?.querySelector('#no').addEventListener('click', () => {
@@ -265,7 +295,6 @@ export function pintarPerfil() {
   contenedorPerfil.nombre = perfil.getNombre();
 }
 
-
 function leerCamposFormulario(contenedor) {
   const obtenerValor = (id) =>
     contenedor.querySelector(`form-campo[identificador="${id}"]`)?.valor ?? '';
@@ -277,4 +306,13 @@ function leerCamposFormulario(contenedor) {
     telefono: obtenerValor('telefono'),
     password: obtenerValor('password'),
   };
+}
+
+function pintarOpciones() {
+  document.querySelector('#opcion-salir-cuenta').classList.toggle('ocultar', perfil != null);
+  document.querySelector('#opcion-crear-cuenta').classList.toggle('ocultar', perfil != null);
+  document.querySelector('#opcion-iniciar-sesion').classList.toggle('ocultar', perfil != null);
+  document.querySelector('#botones_registro').classList.toggle('ocultar', perfil != null);
+  document.querySelector('#opcion-perfil').classList.toggle('mostrar', perfil != null);
+  document.querySelector('#nav_perfil').classList.toggle('mostrar', perfil != null);
 }
