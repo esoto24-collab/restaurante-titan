@@ -5,6 +5,8 @@ export let carrito = {
   comidas: [],
 };
 
+export let pedidos = []
+
 export function setPerfil(nuevoPerfil) {
   perfil = nuevoPerfil;
 }

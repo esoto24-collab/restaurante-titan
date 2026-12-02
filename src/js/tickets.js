@@ -1,5 +1,7 @@
 import '../components/ticketCard/ticketCard.js';
+import { pedidos, perfil } from './estado.js';
 
+/*
 const tickets = [
   {
     identificador: '1',
@@ -38,18 +40,23 @@ const tickets = [
   },
 ];
 
+*/
+
 export function generarTickets() {
   const contenedor = document.createElement('div');
   contenedor.classList.add('pedidos__tickets');
 
-  tickets.forEach((ticket) => {
-    const ticketCard = document.createElement('ticket-card');
-    ticketCard.fecha = ticket.fecha;
-    ticketCard.articulos = ticket.articulos;
-    ticketCard.estado = ticket.estado;
-    ticketCard.total = ticket.total;
-    ticketCard.identificador = ticket.identificador;
-    contenedor.appendChild(ticketCard);
+  pedidos.forEach((ticket) => {
+    if (ticket.getIdUsuario() == perfil.getId()) {
+      const ticketCard = document.createElement('ticket-card');
+      ticketCard.fecha = ticket.getFecha();
+      ticketCard.articulos = ticket.getDetalles().length;
+      ticketCard.estado = ticket.getEstado();
+      console.log(ticket.getTotal())
+      ticketCard.total = ticket.getTotal();
+      ticketCard.identificador = ticket.getId();
+      contenedor.appendChild(ticketCard);
+    }
   });
   return contenedor;
 }

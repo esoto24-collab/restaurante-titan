@@ -1,5 +1,6 @@
 import styles from './dialogTicket.css' with { type: 'css' };
-import json from '../../data/detallesTickets.json' with { type: 'json' };
+import { pedidos } from '../../js/estado.js';
+
 const template = document.createElement('template');
 template.innerHTML = /* html */ `
     <dialog>
@@ -46,21 +47,33 @@ class DialogTicket extends HTMLElement {
     this.shadowRoot.appendChild(html);
     this.dialog = this.shadowRoot.querySelector('dialog');
     this.enlazarEventos();
+    this.sincronizarAtributos();
   }
 
   enlazarEventos() {
     const cerrar = this.shadowRoot.querySelector('#cerrar');
     const btnCerrar = this.shadowRoot.querySelector('#btn_cerrar');
-    cerrar.addEventListener('click', () => {
+
+    cerrar?.addEventListener('click', () => {
       this.close();
     });
 
-    btnCerrar.addEventListener('click', () => {
+    btnCerrar?.addEventListener('click', () => {
       this.close();
     });
   }
 
+  sincronizarAtributos() {
+    for (const attr of DialogTicket.observedAttributes) {
+      if (this.hasAttribute(attr)) {
+        this.aplicarAtributo(attr, this.getAttribute(attr));
+      }
+    }
+    this.renderizarProductos();
+  }
+
   open() {
+    this.renderizarProductos();
     this.dialog?.showModal();
   }
 
@@ -69,27 +82,27 @@ class DialogTicket extends HTMLElement {
   }
 
   static get observedAttributes() {
-    return ['total', 'fecha', 'estado', 'idpedido','nombre'];
+    return ['total', 'fecha', 'estado', 'idpedido', 'nombre'];
   }
 
-  set nombre(value){
-    this.setAttribute('nombre', value);
+  set nombre(value) {
+    this.setAttribute('nombre', value ?? '');
   }
 
   set total(value) {
-    this.setAttribute('total', value);
+    this.setAttribute('total', value ?? '0');
   }
 
   set fecha(value) {
-    this.setAttribute('fecha', value);
+    this.setAttribute('fecha', value ?? '');
   }
 
   set estado(value) {
-    this.setAttribute('estado', value);
+    this.setAttribute('estado', value ?? '');
   }
 
   set idPedido(value) {
-    this.setAttribute('idpedido', value);
+    this.setAttribute('idpedido', value ?? '');
   }
 
   renderizarProductos() {
@@ -97,13 +110,12 @@ class DialogTicket extends HTMLElement {
     if (!tbody) return;
 
     const idPedidoActual = String(this.getAttribute('idpedido') ?? '');
-    const lista = Array.isArray(json) ? json : (json.detalleTickets ?? []);
-
-    const coincidencias = lista.filter((item) => String(item.ticketId) === idPedidoActual);
+    const orden = pedidos.find((item) => String(item.getId()) === idPedidoActual);
+    const detalles = typeof orden?.getDetalles === 'function' ? (orden.getDetalles() ?? []) : [];
 
     tbody.innerHTML = '';
 
-    if (coincidencias.length === 0) {
+    if (!orden || detalles.length === 0) {
       const filaVacia = document.createElement('tr');
       const celda = document.createElement('td');
       celda.colSpan = 3;
@@ -115,17 +127,20 @@ class DialogTicket extends HTMLElement {
 
     const fragment = document.createDocumentFragment();
 
-    for (const item of coincidencias) {
+    for (const item of detalles) {
       const fila = document.createElement('tr');
 
       const tdProducto = document.createElement('td');
-      tdProducto.textContent = item.nombre;
+      tdProducto.textContent = item.nombre ?? 'Producto';
 
       const tdCantidad = document.createElement('td');
-      tdCantidad.textContent = item.cantidad;
+      const cantidad = Number(item.cantidad ?? 0);
+      tdCantidad.textContent = String(cantidad);
 
       const tdPrecio = document.createElement('td');
-      tdPrecio.textContent = `$${item.total}`;
+      const precioUnitario = Number(item.precio ?? 0);
+      const subtotal = Number.isFinite(item.total) ? Number(item.total) : precioUnitario * cantidad;
+      tdPrecio.textContent = `$${subtotal}`;
 
       fila.append(tdProducto, tdCantidad, tdPrecio);
       fragment.appendChild(fila);
@@ -134,32 +149,36 @@ class DialogTicket extends HTMLElement {
     tbody.appendChild(fragment);
   }
 
-  attributeChangedCallback(name, oldValue, newValue) {
-    if (oldValue === newValue) return;
-
+  aplicarAtributo(name, newValue) {
     const total = this.shadowRoot.querySelector('#total');
     const fecha = this.shadowRoot.querySelector('#fecha');
     const estado = this.shadowRoot.querySelector('#estado');
     const pedido = this.shadowRoot.querySelector('#pedido');
     const nombre = this.shadowRoot.querySelector('#nombre');
+
     switch (name) {
       case 'total':
-        total.textContent = '$' + (newValue ?? '0');
+        if (total) total.textContent = '$' + (newValue ?? '0');
         break;
       case 'fecha':
-        fecha.textContent = newValue ?? 'Lunes, Enero 01, 2000';
+        if (fecha) fecha.textContent = newValue ?? 'Lunes, Enero 01, 2000';
         break;
       case 'estado':
-        estado.textContent = 'Estado: ' + (newValue ?? 'Pendiente');
+        if (estado) estado.textContent = 'Estado: ' + (newValue ?? 'Pendiente');
         break;
       case 'idpedido':
-        pedido.textContent = newValue ?? "0";
+        if (pedido) pedido.textContent = newValue ?? '0';
         this.renderizarProductos();
         break;
       case 'nombre':
-        nombre.textContent = newValue
+        if (nombre) nombre.textContent = newValue || 'Cliente';
         break;
     }
+  }
+
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (oldValue === newValue) return;
+    this.aplicarAtributo(name, newValue);
   }
 }
 

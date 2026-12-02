@@ -177,12 +177,15 @@ document.addEventListener('item-sumado', (e) => {
 });
 
 document.addEventListener('item-restado', (e) => {
+  const existente = carrito.comidas.find((item) => item.nombre === e.detail.nombre);
+  if (!existente) return;
+
   carrito.total -= Number(e.detail.precio);
   carrito.articulos -= 1;
-  const existente = carrito.comidas.find((item) => item.nombre === e.detail.nombre);
+  existente.cantidad -= 1;
 
-  if (existente) {
-    existente.cantidad -= 1;
+  if (existente.cantidad <= 0) {
+    carrito.comidas = carrito.comidas.filter((item) => item.nombre !== e.detail.nombre);
   }
 
   pintarCarrito();
@@ -204,4 +207,6 @@ document?.addEventListener('editar-perfil', () => {
   dialogEditar.querySelector('form-campo[identificador="telefono"]').valor = perfil.getTelefono();
 });
 
-generarMenu();
+
+
+generarInicio();

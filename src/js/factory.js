@@ -1,9 +1,12 @@
+import { usuarios } from "./estado.js";
+
 export function crearUsuario(nombre, correo, fecha_nacimiento, telefono, password) {
   const getNombre = () => nombre;
   const getCorreo = () => correo;
   const getFechaNacimiento = () => fecha_nacimiento;
   const getTelefono = () => telefono;
   const getPassword = () => password;
+  const getId = () => (usuarios.length)
 
   const setNombre = (value) => nombre = value;
   const setCorreo = (value) => correo = value;
@@ -21,6 +24,7 @@ export function crearUsuario(nombre, correo, fecha_nacimiento, telefono, passwor
     setCorreo,
     setFechaNacimiento,
     setTelefono,
+    getId
   };
 }
 
@@ -92,18 +96,20 @@ export function crearProducto(
   };
 }
 
-export function crearOrden(id, idUsuario, fecha, estado, total) {
+export function crearOrden(id, idUsuario, fecha, estado="Pendiente", total,detalles) {
   const getId = () => id;
   const getIdUsuario = () => idUsuario;
   const getFecha = () => fecha;
   const getEstado = () => estado;
   const getTotal = () => total;
+  const getDetalles = () => detalles;
 
   const setId = (value) => (id = value);
   const setIdUsuario = (value) => (idUsuario = value);
   const setFecha = (value) => (fecha = value);
   const setEstado = (value) => (estado = value);
   const setTotal = (value) => (total = value);
+  const setDetalles = (value) => (detalles = value);
 
   return {
     getId,
@@ -111,11 +117,13 @@ export function crearOrden(id, idUsuario, fecha, estado, total) {
     getFecha,
     getEstado,
     getTotal,
+    getDetalles,
     setId,
     setIdUsuario,
     setFecha,
     setEstado,
     setTotal,
+    setDetalles
   };
 }
 

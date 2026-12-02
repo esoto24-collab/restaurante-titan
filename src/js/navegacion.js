@@ -3,10 +3,9 @@ import { generarComidas } from './comidas.js';
 import { generarCamposCrear } from './camposCrear.js';
 import { generarCamposIniciar } from './camposIniciar.js';
 import { generarTickets } from './tickets.js';
-import { crearUsuario } from './factory.js';
+import { crearUsuario, crearOrden } from './factory.js';
 import { generarOpcionesCategoria } from './opcionesCategoria.js';
-
-import { perfil, carrito, setPerfil, usuarios } from './estado.js';
+import { perfil, carrito, setPerfil, usuarios, pedidos } from './estado.js';
 import { convertirFecha, mostrarAviso } from './helpers.js';
 
 const vistas = {
@@ -59,7 +58,7 @@ const vistas = {
         <p class="articulos" id="articulo">0 artículos</p>
         <p class="precio" id="precio">$0</p>
       </div>
-      <button type="button" id="comprar_movil">Comprar</button>
+      <button type="button" id="comprar_movil">Ver detalles</button>
     </div>
   `,
   crearCuenta: () => `
@@ -93,20 +92,21 @@ const vistas = {
       <perfil-card class="perfil" id="perfil"></perfil-card>
       <div class="pedidos" id="pedidos">
         <h2>Pedidos</h2>
+        <div id="mensaje_vacio">
+        Deberias comprar algo, esta muy vacio aqui
+        <div>
       </div>
   `,
 };
 
 function navegarA(nombreVista) {
   pintarOpciones();
-  document.querySelector('#nav_inicio')?.setAttribute(
-    'aria-current',
-    nombreVista === 'inicio' ? 'page' : 'false'
-  );
-  document.querySelector('#nav_menu')?.setAttribute(
-    'aria-current',
-    nombreVista === 'menu' ? 'page' : 'false'
-  );
+  document
+    .querySelector('#nav_inicio')
+    ?.setAttribute('aria-current', nombreVista === 'inicio' ? 'page' : 'false');
+  document
+    .querySelector('#nav_menu')
+    ?.setAttribute('aria-current', nombreVista === 'menu' ? 'page' : 'false');
   window.scrollTo({
     top: 0,
     behavior: 'smooth',
@@ -154,6 +154,33 @@ export function generarMenu(categoria) {
     document.querySelector('.pedido__contenido').innerHTML =
       '<p>Ñami Ñami añade comida para saborear</p>';
     pintarCarrito();
+  });
+
+  document.querySelector('#comprar_desk')?.addEventListener('click', () => {
+    if (perfil != null) {
+      mostrarAviso('Compra realizada con exito!!', { tipo: 'exito' });
+      const hoy = new Date();
+      const anio = hoy.getFullYear();
+      const mes = String(hoy.getMonth() + 1).padStart(2, '0'); // getMonth() va de 0 a 11
+      const dia = String(hoy.getDate()).padStart(2, '0');
+      const fechaFormateada = `${anio}-${mes}-${dia}`;
+      let comidas = carrito.comidas;
+      let total = carrito.total;
+      console.log(total);
+      let idUsuario = perfil?.getId();
+      let id = pedidos.length;
+      const orden = crearOrden(id, idUsuario, fechaFormateada, 'Pendiente', total, comidas);
+
+      pedidos.push(orden);
+      carrito.comidas = [];
+      carrito.total = 0;
+      carrito.articulos = 0;
+      document.querySelector('.pedido__contenido').innerHTML =
+        '<p>Ñami Ñami añade comida para saborear</p>';
+      pintarCarrito();
+    } else {
+      mostrarAviso('Debes crear una cuenta o iniciar sesion!!', { tipo: 'error' });
+    }
   });
 
   if (carrito.articulos > 0) generarItems(document.querySelector('.pedido__contenido'));
@@ -244,6 +271,7 @@ export function generarIniciarSesion() {
 
 export function generarPerfil() {
   navegarA('perfil');
+  const mensajeVacio = document.querySelector('#mensaje_vacio');
   const pedidos = document.querySelector('#pedidos');
   const main = document.querySelector('main');
   const dialogBorrar = document.querySelector('#borrar_perfil');
@@ -280,6 +308,12 @@ export function generarPerfil() {
   dialogBorrar?.querySelector('#no').addEventListener('click', () => {
     dialogBorrar.close();
   });
+
+  if (mensajeVacio) {
+    if (pedidos.length > 0) {
+      mensajeVacio.remove(); 
+    }
+  }
 
   pedidos?.appendChild(generarTickets());
 }
