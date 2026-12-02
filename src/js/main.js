@@ -14,15 +14,17 @@ import '../components/itemComida/itemComida.js';
 
 import { generarRedesSociales } from './redesSociales.js';
 import { mostrarAviso, convertirFecha } from './helpers.js';
-import { perfil, carrito } from './estado.js';
+import { buscarComidaPorNombre, carrito, cerrarSesion, perfil } from './estado.js';
 import {
   generarInicio,
   generarCrearCuenta,
   generarIniciarSesion,
   generarMenu,
   generarPerfil,
+  generarEstadisticas,
   generarItems,
-  pintarCarrito
+  pintarCarrito,
+  renderizarDetallesMovil,
 } from './navegacion.js';
 
 const btnTema = document.querySelector('#tema');
@@ -33,11 +35,14 @@ const salirBarra = document.querySelector('#salir-barra');
 const opcionTema = document.querySelector('#opcion-tema');
 const opcionInicio = document.querySelector('#opcion-inicio');
 const opcionMenu = document.querySelector('#opcion-menu');
+const opcionEstadisticas = document.querySelector('#opcion-estadisticas');
 const opcionCrearCuenta = document.querySelector('#opcion-crear-cuenta');
 const opcionIniciarSesion = document.querySelector('#opcion-iniciar-sesion');
+const opcionSalirCuenta = document.querySelector('#opcion-salir-cuenta');
 
 const navInicio = document.querySelector('#nav_inicio');
 const navMenu = document.querySelector('#nav_menu');
+const navEstadisticas = document.querySelector('#nav_estadisticas');
 const navCrear = document.querySelector('#nav_crear');
 const navIniciar = document.querySelector('#nav_iniciar');
 const navPerfil = document.querySelector('#nav_perfil');
@@ -58,11 +63,11 @@ function cambiarTema() {
   if (root.classList.contains('dark')) {
     btnTema.imagen = '/src/assets/svg/sun.svg';
     opcionTema.imagen = '/src/assets/svg/sun.svg';
-    opcionTema.texto = 'Modo Dia';
+    opcionTema.texto = 'Modo Día';
   } else {
     btnTema.imagen = '/src/assets/svg/moon.svg';
     opcionTema.imagen = '/src/assets/svg/moon.svg';
-    opcionTema.texto = 'Modo Oscuro ';
+    opcionTema.texto = 'Modo Oscuro';
   }
 }
 
@@ -95,6 +100,11 @@ opcionMenu?.addEventListener('click', () => {
   cambiarEstadoMenu(true);
 });
 
+opcionEstadisticas?.addEventListener('click', () => {
+  generarEstadisticas();
+  cambiarEstadoMenu(true);
+});
+
 opcionCrearCuenta?.addEventListener('click', () => {
   generarCrearCuenta();
   cambiarEstadoMenu(true);
@@ -107,8 +117,14 @@ opcionIniciarSesion?.addEventListener('click', () => {
 
 opcionPerfil?.addEventListener('click', () => {
   generarPerfil();
-  console.log('error');
   cambiarEstadoMenu(true);
+});
+
+opcionSalirCuenta?.addEventListener('click', () => {
+  cerrarSesion();
+  cambiarEstadoMenu(true);
+  mostrarAviso('Sesión cerrada.', { tipo: 'info' });
+  generarInicio();
 });
 
 navInicio?.addEventListener('click', () => {
@@ -127,24 +143,39 @@ navMenu?.addEventListener('click', () => {
   generarMenu();
 });
 
+navEstadisticas?.addEventListener('click', () => {
+  generarEstadisticas();
+});
+
 navPerfil?.addEventListener('click', () => {
   generarPerfil();
 });
 
 document.addEventListener('click-ticket', (e) => {
-  document.querySelector('dialog-ticket')?.open();
-  document.querySelector('dialog-ticket').total = e.detail['total'];
-  document.querySelector('dialog-ticket').fecha = convertirFecha(e.detail['fecha']).formatoTicket;
-  document.querySelector('dialog-ticket').estado = e.detail['estado'];
-  document.querySelector('dialog-ticket').idPedido = e.detail['identificador'];
-  document.querySelector('dialog-ticket').nombre = perfil.getNombre();
+  const dialogTicket = document.querySelector('dialog-ticket');
+  if (!dialogTicket) return;
+  dialogTicket.total = e.detail['total'];
+  dialogTicket.fecha = convertirFecha(e.detail['fecha']).formatoTicket;
+  dialogTicket.estado = e.detail['estado'];
+  dialogTicket.idPedido = e.detail['identificador'];
+  dialogTicket.nombre = perfil?.getNombre() ?? 'Cliente';
+  dialogTicket.open();
 });
 
 document.addEventListener('add-producto', (e) => {
-  mostrarAviso('Sa ha añadido ' + e.detail.nombre);
+  const producto = buscarComidaPorNombre(e.detail.nombre);
+  const stockDisponible = producto ? producto.getStock() : 99;
+  const existente = carrito.comidas.find((item) => item.nombre === e.detail.nombre);
+  const cantidadActual = existente ? existente.cantidad : 0;
+
+  if (cantidadActual >= stockDisponible) {
+    mostrarAviso(`No hay más stock disponible de ${e.detail.nombre}.`, { tipo: 'advertencia' });
+    return;
+  }
+
+  mostrarAviso('Se ha añadido ' + e.detail.nombre);
   carrito.total += Number(e.detail.precio);
   carrito.articulos += 1;
-  const existente = carrito.comidas.find((item) => item.nombre === e.detail.nombre);
 
   if (existente) {
     existente.cantidad += 1;
@@ -160,9 +191,17 @@ document.addEventListener('add-producto', (e) => {
 });
 
 document.addEventListener('item-sumado', (e) => {
+  const producto = buscarComidaPorNombre(e.detail.nombre);
+  const stockDisponible = producto ? producto.getStock() : 99;
+  const existente = carrito.comidas.find((item) => item.nombre === e.detail.nombre);
+
+  if (existente && existente.cantidad >= stockDisponible) {
+    mostrarAviso(`Stock máximo alcanzado para ${e.detail.nombre}.`, { tipo: 'advertencia' });
+    return;
+  }
+
   carrito.total += Number(e.detail.precio);
   carrito.articulos += 1;
-  const existente = carrito.comidas.find((item) => item.nombre === e.detail.nombre);
 
   if (existente) {
     existente.cantidad += 1;
@@ -173,6 +212,7 @@ document.addEventListener('item-sumado', (e) => {
       cantidad: 1,
     });
   }
+  generarItems(document.querySelector('.pedido__contenido'));
   pintarCarrito();
 });
 
@@ -180,17 +220,26 @@ document.addEventListener('item-restado', (e) => {
   const existente = carrito.comidas.find((item) => item.nombre === e.detail.nombre);
   if (!existente) return;
 
-  carrito.total -= Number(e.detail.precio);
-  carrito.articulos -= 1;
+  carrito.total = Math.max(0, carrito.total - Number(e.detail.precio));
+  carrito.articulos = Math.max(0, carrito.articulos - 1);
   existente.cantidad -= 1;
 
   if (existente.cantidad <= 0) {
     carrito.comidas = carrito.comidas.filter((item) => item.nombre !== e.detail.nombre);
   }
 
-  pintarCarrito();
-});
+  const contenidoDesk = document.querySelector('.pedido__contenido');
+  if (carrito.articulos === 0 && contenidoDesk) {
+    contenidoDesk.innerHTML = '<p>Añade comida para saborear</p>';
+  } else {
+    generarItems(contenidoDesk);
+  }
 
+  pintarCarrito();
+  if (document.querySelector('#dialog_pedido_movil')?.open) {
+    renderizarDetallesMovil();
+  }
+});
 
 document?.addEventListener('borrar-perfil', () => {
   const dialogBorrar = document.querySelector('#borrar_perfil');
@@ -199,7 +248,8 @@ document?.addEventListener('borrar-perfil', () => {
 
 document?.addEventListener('editar-perfil', () => {
   const dialogEditar = document.querySelector('#editar_perfil');
-  dialogEditar?.showModal();
+  if (!dialogEditar || !perfil) return;
+  dialogEditar.showModal();
   dialogEditar.querySelector('form-campo[identificador="nombre"]').valor = perfil.getNombre();
   dialogEditar.querySelector('form-campo[identificador="correo"]').valor = perfil.getCorreo();
   dialogEditar.querySelector('form-campo[identificador="fecha-nacimiento"]').valor =
@@ -207,6 +257,30 @@ document?.addEventListener('editar-perfil', () => {
   dialogEditar.querySelector('form-campo[identificador="telefono"]').valor = perfil.getTelefono();
 });
 
+function navegarDesdeHash() {
+  const hash = window.location.hash.toLowerCase();
+  switch (hash) {
+    case '#menu':
+      generarMenu();
+      break;
+    case '#estadisticas':
+      generarEstadisticas();
+      break;
+    case '#perfil':
+      generarPerfil();
+      break;
+    case '#crear-cuenta':
+      generarCrearCuenta();
+      break;
+    case '#iniciar-sesion':
+      generarIniciarSesion();
+      break;
+    default:
+      generarInicio();
+      break;
+  }
+}
 
+window.addEventListener('hashchange', navegarDesdeHash);
 
-generarInicio();
+navegarDesdeHash();

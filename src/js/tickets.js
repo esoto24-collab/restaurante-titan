@@ -47,12 +47,11 @@ export function generarTickets() {
   contenedor.classList.add('pedidos__tickets');
 
   pedidos.forEach((ticket) => {
-    if (ticket.getIdUsuario() == perfil.getId()) {
+    if (perfil && ticket.getIdUsuario() === perfil.getId()) {
       const ticketCard = document.createElement('ticket-card');
       ticketCard.fecha = ticket.getFecha();
       ticketCard.articulos = ticket.getDetalles().length;
       ticketCard.estado = ticket.getEstado();
-      console.log(ticket.getTotal())
       ticketCard.total = ticket.getTotal();
       ticketCard.identificador = ticket.getId();
       contenedor.appendChild(ticketCard);

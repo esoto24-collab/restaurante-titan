@@ -1,17 +1,35 @@
 import { usuarios } from "./estado.js";
 
-export function crearUsuario(nombre, correo, fecha_nacimiento, telefono, password) {
+const ROLES_VALIDOS = new Set(['admin', 'user']);
+
+export function crearUsuario(
+  nombre,
+  correo,
+  fecha_nacimiento,
+  telefono,
+  password,
+  rol = 'user'
+) {
+  const id = usuarios.length;
+  let rolUsuario = ROLES_VALIDOS.has(rol) ? rol : 'user';
+
   const getNombre = () => nombre;
   const getCorreo = () => correo;
   const getFechaNacimiento = () => fecha_nacimiento;
   const getTelefono = () => telefono;
   const getPassword = () => password;
-  const getId = () => (usuarios.length)
+  const getRol = () => rolUsuario;
+  const getId = () => id;
 
-  const setNombre = (value) => nombre = value;
-  const setCorreo = (value) => correo = value;
-  const setFechaNacimiento = (value) => fecha_nacimiento = value;
-  const setTelefono = (value) => telefono = value;
+  const setNombre = (value) => (nombre = value);
+  const setCorreo = (value) => (correo = value);
+  const setFechaNacimiento = (value) => (fecha_nacimiento = value);
+  const setTelefono = (value) => (telefono = value);
+  const setRol = (value) => {
+    if (ROLES_VALIDOS.has(value)) {
+      rolUsuario = value;
+    }
+  };
   //const setPassword = (value) => password = value;
 
   return {
@@ -20,11 +38,13 @@ export function crearUsuario(nombre, correo, fecha_nacimiento, telefono, passwor
     getTelefono,
     getCorreo,
     getPassword,
+    getRol,
     setNombre,
     setCorreo,
     setFechaNacimiento,
     setTelefono,
-    getId
+    setRol,
+    getId,
   };
 }
 

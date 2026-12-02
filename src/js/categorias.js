@@ -1,5 +1,6 @@
 import '../components/categoriaCard/categoriaCard.js';
 import { generarMenu } from './navegacion.js';
+import { comidas } from './estado.js';
 
 const categorias = [
   {
@@ -44,10 +45,14 @@ export function generarCategorias() {
   const contenedor = document.createElement('div');
   contenedor.classList.add("categorias")
   categorias.forEach((categoria) => {
+    const disponiblesReales = comidas.filter(
+      (item) => item.getIdCategoriasComida() === categoria.nombre
+    ).length;
+
     const categoriaCard = document.createElement('categoria-card');
     categoriaCard.nombre = categoria["nombre"];
     categoriaCard.descripcion = categoria["descripcion"];
-    categoriaCard.disponibles = categoria["disponibles"]
+    categoriaCard.disponibles = disponiblesReales;
     categoriaCard.imagen = categoria["imagen"]
     contenedor.appendChild(categoriaCard);
 

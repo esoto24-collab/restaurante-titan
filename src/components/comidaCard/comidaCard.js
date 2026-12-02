@@ -32,6 +32,7 @@ class ComidaCard extends HTMLElement {
     const descripcion = this.getAttribute('descripcion') ?? '';
     const precio = this.getAttribute('precio') ?? '0';
     const imagen = this.getAttribute('imagen') ?? '/src/assets/img/categoriaPizza.jpg';
+    const stock = Number(this.getAttribute('stock') ?? '1');
 
     this.shadowRoot.querySelector('h3').textContent = nombre;
     this.shadowRoot.querySelector('p').textContent = descripcion;
@@ -42,7 +43,15 @@ class ComidaCard extends HTMLElement {
     img.alt = `Platillo ${nombre}`;
 
     const btn = this.shadowRoot.querySelector('#add');
-    btn.setAttribute('aria-label', `Añadir ${nombre} al pedido`);
+    if (Number.isFinite(stock) && stock <= 0) {
+      btn.disabled = true;
+      btn.textContent = 'Agotado';
+      btn.setAttribute('aria-label', `${nombre} agotado`);
+    } else {
+      btn.disabled = false;
+      btn.textContent = 'Añadir';
+      btn.setAttribute('aria-label', `Añadir ${nombre} al pedido`);
+    }
   }
 
   enlazarEventos() {
@@ -64,7 +73,7 @@ class ComidaCard extends HTMLElement {
   }
 
   static get observedAttributes() {
-    return ['nombre', 'descripcion', 'precio', 'imagen'];
+    return ['nombre', 'descripcion', 'precio', 'imagen', 'stock'];
   }
 
   get nombre() {
@@ -89,6 +98,14 @@ class ComidaCard extends HTMLElement {
 
   set imagen(value) {
     this.setAttribute('imagen', value);
+  }
+
+  get stock() {
+    return this.getAttribute('stock');
+  }
+
+  set stock(value) {
+    this.setAttribute('stock', value);
   }
 }
 
