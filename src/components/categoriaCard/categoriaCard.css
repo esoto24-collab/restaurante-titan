@@ -1,74 +1,89 @@
 :host {
+  display: flex;
+  flex-direction: column;
   background-image: var(--efecto-comic);
   background-size: 1vh 1vh;
   background-color: var(--color-orange);
-  border: 2px solid black;
-  border-radius: 12px;
-  box-shadow: 3px 3px 0 black;
+  color: var(--ink-on-accent, #14110f);
+  border: 3px solid #000000;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #000000;
   position: relative;
   overflow: clip;
+  cursor: pointer;
   transition:
     transform 140ms ease,
     box-shadow 140ms ease,
     background-color 180ms ease;
 
   img {
-    border-radius: 12px 12px 0 0px;
-    border-bottom: 2px solid black;
+    border-radius: 11px 11px 0 0;
+    border-bottom: 3px solid #000000;
     width: 100%;
     height: 200px;
     object-fit: cover;
     object-position: center;
+    display: block;
     transition: transform 250ms ease;
   }
 
   div {
-    padding: 0.85rem 1.35rem;
+    padding: 0.95rem 1.25rem 1.15rem;
     display: flex;
     flex-flow: column;
-    gap: 10px;
+    gap: 8px;
+    flex-grow: 1;
 
     h4 {
-      margin: 0px;
+      margin: 0;
+      font-family: var(--font-title);
       font-size: clamp(1.05rem, 1.2vw + 0.5rem, 1.35rem);
       line-height: 1.2;
       font-weight: 700;
+      color: var(--ink-on-accent, #14110f);
     }
 
     p {
       font-style: italic;
-      margin: 0px;
+      margin: 0;
+      font-size: 0.94rem;
       line-height: 1.45;
       max-width: 55ch;
+      color: var(--ink-on-accent, #14110f);
     }
 
     span {
       position: absolute;
-      top: 0.65rem;
-      right: 0.65rem;
-      margin-left: auto;
-      text-align: right;
+      top: 0.7rem;
+      right: 0.7rem;
       background-color: var(--color-yellow);
-      padding: 0.3rem 0.8rem;
-      border: 1.5px solid black;
-      box-shadow: 2px 2px black;
-      border-radius: 8px;
-      font-size: small;
+      color: var(--ink-on-accent, #14110f);
+      padding: 0.3rem 0.75rem;
+      border: 2px solid #000000;
+      box-shadow: 2px 2px 0 #000000;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
     }
   }
 }
 
 :host(:active) {
   transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0 #000;
+  box-shadow: 2px 2px 0 #000000;
 }
 
 :host(:hover) {
   transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 #000;
+  box-shadow: 6px 6px 0 #000000;
   background-color: var(--color-yellow);
 
   img {
-    transform: scale(1.1);
+    transform: scale(1.06);
   }
+}
+
+:host(:focus-visible) {
+  outline: 3px solid var(--focus-ring, #ea7e1f);
+  outline-offset: 3px;
 }

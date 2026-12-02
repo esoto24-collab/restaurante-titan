@@ -20,32 +20,61 @@ class TicketCard extends HTMLElement {
   }
 
   connectedCallback() {
-    const html = template.content.cloneNode(true);
-    html.querySelector('#ticket_fecha').textContent = this.fecha ?? '00/00/00';
-    html.querySelector('#ticket_estado').textContent = this.estado ?? 'Pendiente';
-    html.querySelector('#ticket_articulos').textContent = (this.articulos ?? '0') + ' Articulos';
-    html.querySelector('#ticket_total').textContent = '$' + (this.total ?? '0') + ' MXN';
-    this.shadowRoot.appendChild(html);
-    this.enlazarEventos();
+    if (this.shadowRoot.childElementCount === 0) {
+      const html = template.content.cloneNode(true);
+      this.shadowRoot.appendChild(html);
+      this.enlazarEventos();
+    }
+
+    if (!this.hasAttribute('tabindex')) {
+      this.setAttribute('tabindex', '0');
+    }
+    if (!this.hasAttribute('role')) {
+      this.setAttribute('role', 'button');
+    }
+
+    const fecha = this.fecha ?? '00/00/00';
+    const estado = this.estado ?? 'Pendiente';
+    const articulos = this.articulos ?? '0';
+    const total = this.total ?? '0';
+
+    this.shadowRoot.querySelector('#ticket_fecha').textContent = fecha;
+    const estadoEl = this.shadowRoot.querySelector('#ticket_estado');
+    estadoEl.textContent = estado;
+    estadoEl.dataset.estado = estado.trim().toLowerCase();
+
+    this.shadowRoot.querySelector('#ticket_articulos').textContent = `${articulos} artículos`;
+    this.shadowRoot.querySelector('#ticket_total').textContent = `$${total} MXN`;
+    this.setAttribute(
+      'aria-label',
+      `Ver detalles del pedido del ${fecha}, estado ${estado}, total $${total} MXN`
+    );
   }
 
   enlazarEventos() {
-   this.addEventListener('click', () => {
-    const evento = new CustomEvent('click-ticket', {
-      detail: {
-        fecha: this.fecha,
-        estado: this.estado,
-        articulos: this.articulos,
-        total: this.total,
-        identificador: this.identificador,
-      },
-      bubbles: true,
-      cancelable: true,
-      composed: true,
+    this.addEventListener('click', () => {
+      const evento = new CustomEvent('click-ticket', {
+        detail: {
+          fecha: this.fecha,
+          estado: this.estado,
+          articulos: this.articulos,
+          total: this.total,
+          identificador: this.identificador,
+        },
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      });
+
+      this.dispatchEvent(evento);
     });
 
-    this.dispatchEvent(evento);
-  });
+    this.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        this.click();
+      }
+    });
   }
 
   static get observedAttributes() {

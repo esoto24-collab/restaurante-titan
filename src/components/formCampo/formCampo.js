@@ -26,20 +26,25 @@ class FormCampo extends HTMLElement {
     const html = template.content.cloneNode(true);
 
     const label = html.querySelector('label');
+    const idCampo = this.getAttribute('identificador') ?? 'campo';
+    const idError = this.getAttribute('error') ?? `error-${idCampo}`;
     label.textContent = this.getAttribute('nombre') ?? 'Campo';
-    label.for = this.getAttribute('identificador') ?? 'campo';
+    label.setAttribute('for', idCampo);
 
     const input = html.querySelector('input');
     input.type = this.getAttribute('tipo') ?? 'text';
-    input.id = this.getAttribute('identificador') ?? 'campo';
-    input.name = this.getAttribute('identificador') ?? 'campo';
-    input.placeholder = this.getAttribute('ejemplo') ?? 'campo';
-    input.dataset.errorPara = this.getAttribute('error') ?? 'error-campo-msg';
+    input.id = idCampo;
+    input.name = idCampo;
+    input.placeholder = this.getAttribute('ejemplo') ?? '';
+    input.dataset.errorPara = idError;
+    input.setAttribute('aria-describedby', idError);
     input.minLength = this.getAttribute('minimo') ?? 0;
     input.maxLength = this.getAttribute('maximo') ?? 999;
 
     const span = html.querySelector('span');
-    span.id = this.getAttribute('error') ?? 'error-campo-msg';
+    span.id = idError;
+    span.setAttribute('role', 'alert');
+    span.setAttribute('aria-live', 'polite');
 
     if (this.getAttribute('tipo') == 'text') {
       input.pattern = PATRON_SOLO_LETRAS;
@@ -66,11 +71,13 @@ class FormCampo extends HTMLElement {
     this.setAttribute('data-interacted', 'true');
 
     if (input.validity.valid) {
+      input.setAttribute('aria-invalid', 'false');
       span.textContent = '';
       span.style.display = 'none';
       return true;
     }
 
+    input.setAttribute('aria-invalid', 'true');
     span.textContent = this.obtenerMensajeError(input);
     span.style.display = 'block';
     return false;

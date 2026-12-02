@@ -11,18 +11,18 @@
 .aviso {
   pointer-events: auto;
   min-width: 240px;
-  max-width: min(90vw, 360px);
-  padding: 0.85rem 1.1rem;
+  max-width: min(90vw, 380px);
+  padding: 0.55rem 0.65rem 0.55rem 1.1rem;
   background-color: var(--color-orange, #ea7e1f);
-  color: #000000;
-  border: var(--border-md, 3px solid #000000);
+  color: #14110f;
+  border: 3px solid #000000;
   border-radius: 12px;
-  box-shadow: var(--sombra-media, 3px 3px 0 #000000);
+  box-shadow: 4px 4px 0 #000000;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   animation: entrarAviso 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -35,12 +35,12 @@
 /* Advertencia: amarillo */
 :host([tipo='advertencia']) .aviso {
   background-color: var(--color-yellow, #f0c62d);
-  color: #1c1917;
+  color: #14110f;
 }
 
 /* Error / malo: rojo */
 :host([tipo='error']) .aviso {
-  background-color: var(--color-red, #dc2626);
+  background-color: #b91c1c;
   color: #ffffff;
 }
 
@@ -52,13 +52,29 @@
 
 button {
   background: transparent;
-  border: none;
+  border: 2px solid transparent;
+  border-radius: 8px;
   font-weight: 900;
   font-size: 1.1rem;
   color: inherit;
   cursor: pointer;
-  padding: 0 4px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   line-height: 1;
+  transition: background-color 0.14s ease;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+  }
+
+  &:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 1px;
+  }
 }
 
 @keyframes entrarAviso {

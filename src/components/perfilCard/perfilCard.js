@@ -3,25 +3,25 @@ import styles from './perfilCard.css' with { type: 'css' };
 const template = document.createElement('template');
 template.innerHTML = /* html */ `
       <div class="perfil__nombre">
-          <functional-card
-            imagen="/src/assets/svg/user.svg"
-          ></functional-card>
-          <h3 id="nombre_usuario">Jesus Ivan</h3>
+          <div class="perfil__avatar" aria-hidden="true">
+            <img src="/src/assets/svg/user.svg" alt="" />
+          </div>
+          <h3 id="nombre_usuario">Usuario</h3>
       </div>
       <hr />
       <div class="perfil__informacion">
           <div class="perfil__dato">
-            <em>Correo</em>
-            <p id="correo_usuario">Jesusivan@mail.com</p>
+            <em>Correo electrónico</em>
+            <p id="correo_usuario">usuario@correo.com</p>
           </div>
           <div class="perfil__dato">
-            <em>Fecha Nacimiento</em>
-            <p id="fecha_nacimiento_usuario">11 noviembre de 2026</p>
+            <em>Fecha de nacimiento</em>
+            <p id="fecha_nacimiento_usuario">11 de noviembre de 2026</p>
           </div>
           <hr class="dash" />
           <div class="perfil__opciones">
-            <button id="editar">Editar</button>
-            <button id="borrar">Borrar</button>
+            <button type="button" id="editar">Editar</button>
+            <button type="button" id="borrar">Borrar</button>
           </div>
         </div>
     `;

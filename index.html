@@ -1,45 +1,63 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Titan: Comida Titanica</title>
-    <link rel="shortcut icon" href="/src//assets/img//SM64_Mario_Head.png" type="image/x-icon">
+    <title>Titán: Comida Titánica</title>
+    <link rel="shortcut icon" href="/src/assets/img/SM64_Mario_Head.png" type="image/x-icon" />
     <link rel="stylesheet" href="./src/css/reset.css" />
     <link rel="stylesheet" href="./src/css/styles.css" />
   </head>
   <body>
     <header>
       <titan-titulo></titan-titulo>
-      <nav class="navbar">
+      <nav class="navbar" aria-label="Navegación principal">
         <ul>
-          <li id="nav_inicio">Inicio</li>
-          <li id="nav_menu">Menu</li>
-          <li id="nav_menu">Estadisticas</li>
+          <li><button type="button" class="nav-link" id="nav_inicio">Inicio</button></li>
+          <li><button type="button" class="nav-link" id="nav_menu">Menú</button></li>
         </ul>
       </nav>
       <div class="botones__registro" id="botones_registro">
-          <button id="nav_crear">Crear Cuenta</button>
-          <button id="nav_iniciar">Iniciar Sesion</button>
+        <button type="button" id="nav_crear">Crear Cuenta</button>
+        <button type="button" id="nav_iniciar">Iniciar Sesión</button>
       </div>
       <div class="botones-especiales">
         <functional-card
-          class="botones-especiales__tema ocultar"
+          class="botones-especiales__tema"
           imagen="/src/assets/svg/moon.svg"
           id="tema"
+          aria-label="Cambiar tema visual"
         ></functional-card>
-        <functional-card id="menu-hamburguesa" imagen="/src/assets/svg/menu.svg"></functional-card>
-        <functional-card id="nav_perfil" imagen="/src/assets/svg/user.svg"></functional-card>
+        <functional-card
+          id="menu-hamburguesa"
+          imagen="/src/assets/svg/menu.svg"
+          aria-label="Abrir menú de navegación"
+        ></functional-card>
+        <functional-card
+          id="nav_perfil"
+          imagen="/src/assets/svg/user.svg"
+          aria-label="Ir a mi perfil"
+        ></functional-card>
       </div>
     </header>
     <main id="contenido-main"></main>
     <footer>
       <strong>© 1892 TITAN ENTERPRISES, INC. TODOS LOS DERECHOS RESERVADOS.</strong>
     </footer>
-    <div class="barra-lateral ocultar" id="barra-lateral">
+    <aside
+      class="barra-lateral ocultar"
+      id="barra-lateral"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menú lateral de navegación"
+    >
       <div class="barra-lateral__titulares">
         <titan-titulo></titan-titulo>
-        <functional-card imagen="/src/assets/svg/error.svg" id="salir-barra"></functional-card>
+        <functional-card
+          imagen="/src/assets/svg/error.svg"
+          id="salir-barra"
+          aria-label="Cerrar menú lateral"
+        ></functional-card>
       </div>
       <ul>
         <li>
@@ -53,14 +71,10 @@
           <opcion-menu
             id="opcion-menu"
             imagen="/src/assets/svg/list-menu-2.svg"
-            texto="Menu"
+            texto="Menú"
           ></opcion-menu>
         </li>
-        <!--
-        <li>
-          <opcion-menu imagen="/src/assets/svg/cup-2.svg" texto="Records"></opcion-menu>
-        </li>
-      --></ul>
+      </ul>
       <hr />
       <ul>
         <li>
@@ -77,32 +91,21 @@
             class="cuentas"
             id="opcion-iniciar-sesion"
             imagen="/src/assets/svg/log-in.svg"
-            texto="Iniciar Sesion"
+            texto="Iniciar Sesión"
           >
           </opcion-menu>
         </li>
       </ul>
       <ul>
         <li>
-          <opcion-menu 
-            id="opcion-perfil" 
-            imagen="/src/assets/svg/user.svg" 
-            texto="Perfil">
-          </opcion-menu>
-        </li>
-        <li>
-          <opcion-menu
-            id="opcion-crear-cuenta"
-            imagen="/src/assets/svg/stats.svg"
-            texto="Estadisticas"
-          >
+          <opcion-menu id="opcion-perfil" imagen="/src/assets/svg/user.svg" texto="Perfil">
           </opcion-menu>
         </li>
         <li>
           <opcion-menu
             class="cuentas"
             id="opcion-salir-cuenta"
-            imagen="/src/assets/svg/stats.svg"
+            imagen="/src/assets/svg/log-in.svg"
             texto="Salir"
           >
           </opcion-menu>
@@ -115,7 +118,7 @@
           </opcion-menu>
         </li>
       </ul>
-    </div>
+    </aside>
 
     <div class="filtro-oscuro ocultar" id="filtro-oscuro"></div>
     <script type="module" src="./src/js/main.js"></script>

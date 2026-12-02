@@ -1,7 +1,9 @@
 :host {
-  --ticket-tinta: #111111;
-  --ticket-papel: #ffffff;
-  --ticket-suave: #fafafa;
+  --ticket-tinta: var(--ink, #111111);
+  --ticket-papel: var(--surface-ticket, #ffffff);
+  --ticket-suave: var(--surface-soft, #fafafa);
+  --ticket-borde: var(--border-card, #111111);
+  --ticket-sombra: var(--shadow-color, #111111);
   --ticket-duracion: 0.3s;
   --ticket-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -16,8 +18,9 @@ dialog {
   overscroll-behavior: contain;
   color: var(--ticket-tinta);
   background-color: var(--ticket-papel);
-  border: 2px solid var(--ticket-tinta);
-  box-shadow: 6px 6px 0 var(--ticket-tinta);
+  border: 3px solid var(--ticket-borde);
+  border-radius: 12px;
+  box-shadow: 6px 6px 0 var(--ticket-sombra);
 
   opacity: 0;
   translate: 0 24px;
@@ -74,9 +77,9 @@ dialog[open]::backdrop {
 
 functional-card {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 10%;
+  top: 12px;
+  right: 12px;
+  --fc-size: 44px;
 }
 
 h2 {
@@ -205,14 +208,15 @@ table {
   }
 
   button {
+    min-height: 44px;
     background-color: var(--color-yellow, #fde047);
-    color: #000000;
+    color: var(--ink-on-accent, #000000);
     border: 2.5px solid #000000;
-    width: 90%;
+    width: 100%;
     padding: 0.65rem 1rem;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: 0.02em;
-    border-radius: 8px;
+    border-radius: 10px;
     box-shadow: 4px 4px 0px #000000;
     cursor: pointer;
     transition:
@@ -229,6 +233,11 @@ table {
     &:active {
       transform: translate(3px, 3px);
       box-shadow: 1px 1px 0px #000000;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--focus-ring, #ea7e1f);
+      outline-offset: 2px;
     }
   }
 }

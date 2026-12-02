@@ -16,15 +16,17 @@
   width: 100%;
   max-width: 800px;
   min-width: 0;
-  border-top: 2px solid #000000;
-  border-right: 2px solid #000000;
-  border-bottom: 2px solid #000000;
-  border-left: 8px solid #f0c62d;
-  background-color: #ea7e1f10;
-  border-radius: 8px;
-  padding: clamp(0.75rem, 3vw, 1rem);
+  border-top: 2px solid var(--border-card, #14110f);
+  border-right: 2px solid var(--border-card, #14110f);
+  border-bottom: 2px solid var(--border-card, #14110f);
+  border-left: 8px solid var(--color-yellow, #f0c62d);
+  background-color: var(--surface-ticket, #fff8ee);
+  color: var(--ink, #14110f);
+  border-radius: 12px;
+  padding: clamp(0.85rem, 3vw, 1.15rem);
   gap: 10px;
-  box-shadow: 2px 2px 0 #000000;
+  box-shadow: 3px 3px 0 var(--shadow-color, #14110f);
+  cursor: pointer;
   animation: ticketFadeUp 0.35s ease-out backwards;
   transition:
     transform 0.18s ease,
@@ -51,14 +53,15 @@
     width: 100%;
     margin: 0;
     border: none;
-    border-top: 1.5px dashed #000000;
+    border-top: 1.5px dashed var(--border-card, #14110f);
   }
 
   .ticket__estado {
     strong,
     span,
     time {
-      font-size: clamp(0.9rem, 3.5vw, 1.05rem);
+      font-size: clamp(0.95rem, 3.5vw, 1.05rem);
+      color: var(--ink, #14110f);
       overflow-wrap: anywhere;
     }
 
@@ -68,11 +71,12 @@
       justify-content: center;
       align-items: center;
       border: 2px solid #000000;
-      padding: 0.2rem 0.75rem;
+      padding: 0.25rem 0.75rem;
       border-radius: 999px;
       box-shadow: 2px 2px 0 #000000;
-      font-size: clamp(0.75rem, 3vw, 0.85rem);
+      font-size: clamp(0.78rem, 3vw, 0.85rem);
       background-color: #ffffff;
+      color: #14110f;
       font-weight: 800;
       margin: 0;
       white-space: nowrap;
@@ -82,27 +86,45 @@
     p::before {
       content: '';
       flex-shrink: 0;
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background-color: #f0c62d;
       border: 1px solid #000000;
     }
+
+    p[data-estado='completado']::before {
+      background-color: #16a34a;
+    }
+
+    p[data-estado='en camino']::before {
+      background-color: #2563eb;
+    }
+
+    p[data-estado='preparando']::before {
+      background-color: #f59e0b;
+    }
+
+    p[data-estado='cancelado']::before {
+      background-color: #dc2626;
+    }
   }
 
   .ticket__dinero {
+    span,
     p {
       margin: 0;
-      font-size: clamp(0.85rem, 3.2vw, 0.95rem);
-      color: #5a5a5a;
-      font-weight: 500;
+      font-size: clamp(0.88rem, 3.2vw, 0.95rem);
+      color: var(--ink-muted, #4a3f38);
+      font-weight: 600;
     }
 
     strong {
-      color: #6b0504;
+      color: var(--price-ink, #7f1d1d);
       margin: 0;
-      font-size: clamp(1rem, 4vw, 1.2rem);
+      font-size: clamp(1.05rem, 4vw, 1.25rem);
       font-weight: 900;
+      font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
   }
@@ -110,8 +132,8 @@
 
 :host(:hover) {
   transform: translate(-2px, -2px);
-  box-shadow: 4px 4px 0 #000000;
-  background-color: #ea7e1f22;
+  box-shadow: 5px 5px 0 var(--shadow-color, #14110f);
+  background-color: var(--surface-soft, #fffaf4);
 
   .ticket__estado p {
     transform: translateY(-1px);
@@ -120,7 +142,10 @@
 
 :host(:active) {
   transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 #000000;
+  box-shadow: 1px 1px 0 var(--shadow-color, #14110f);
 }
 
-
+:host(:focus-visible) {
+  outline: 3px solid var(--focus-ring, #ea7e1f);
+  outline-offset: 2px;
+}

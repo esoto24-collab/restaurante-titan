@@ -12,82 +12,81 @@ import { convertirFecha, mostrarAviso } from './helpers.js';
 const vistas = {
   inicio: () => `
     <section class="hero">
-      SIN COMIDA NO HAY GLORIA
-      <button id="ordenar">Ordenar</button>
+      <h1 class="hero__titulo">SIN COMIDA NO HAY GLORIA</h1>
+      <button type="button" id="ordenar">Ordenar</button>
     </section>
     <section class="tiposComidas" id="categorias">
       <div class="tiposComidas__informacion">
-      <h1>Apartados Menu</h1>
-      <em>Mira nuestros distintos tipos de comida</em>
-    </div>
-  </section>
+        <h2>Apartados del Menú</h2>
+        <em>Mira nuestros distintos tipos de comida</em>
+      </div>
+    </section>
   `,
   menu: () => `
     <div class="informacion">
-      <h1>Menu Titanico</h1>
+      <h1>Menú Titánico</h1>
       <em>Mira nuestras deliciosas comidas</em>
     </div>
-    <h3>Categorias</h3>
-    <div class="opciones-categorias">
-
-    </div>
+    <h2 class="menu__subtitulo-cat">Categorías</h2>
+    <div class="opciones-categorias" role="group" aria-label="Filtrar por categoría"></div>
     <div class="contenido_menu">
-      <div class="pedido">
+      <aside class="pedido" aria-label="Resumen de tu pedido">
         <div class="pedido__top">
           <h3>Tu Pedido</h3>
-          <p id="articulos_desk">20 articulos</p>
+          <p id="articulos_desk">0 artículos</p>
           <functional-card
              imagen="/src/assets/svg/trash.svg"
              id="eliminarPedido"
+             aria-label="Vaciar pedido"
           ></functional-card>
         </div>
         <hr>
         <div class="pedido__contenido">
           <p>Añade comida para saborear</p>
         </div>
-
         <div class="final_precio">
-                <hr>
+          <hr>
           <div>
-              <h2>Total</h2>
-              <h2 id="precio_desk">$200 MXN</h2>
+            <h2>Total</h2>
+            <h2 id="precio_desk">$0 MXN</h2>
           </div>
-          <button>Comprar</button>
+          <button type="button" id="comprar_desk">Comprar</button>
         </div>
+      </aside>
     </div>
     <div class="compra">
       <div>
-        <p class="articulos" id="articulo">0 articulos</p>
-        <p class="precio" id="precio">$120</p>
+        <p class="articulos" id="articulo">0 artículos</p>
+        <p class="precio" id="precio">$0</p>
       </div>
-      <button>Comprar</button>
+      <button type="button" id="comprar_movil">Comprar</button>
     </div>
   `,
   crearCuenta: () => `
       <form>
         <h1>Crear Cuenta</h1>
-        <button class="btn-enviar">Registrarme</button>
+        <button type="submit" class="btn-enviar">Registrarme</button>
       </form>
   `,
   iniciarSesion: () => `
       <form>
-        <h1>Iniciar Sesion</h1>
-        <button class="btn-enviar">Registrarme</button>
+        <h1>Iniciar Sesión</h1>
+        <button type="submit" class="btn-enviar">Iniciar Sesión</button>
       </form>
   `,
   perfil: () => `
-    <dialog id="editar_perfil" class="formulario_flotante">
-      <h2>Editar Perfil</h2>
+    <dialog id="editar_perfil" class="formulario_flotante" aria-labelledby="titulo_editar_perfil">
+      <h2 id="titulo_editar_perfil">Editar Perfil</h2>
       <div class="opciones">
-        <button id="confirmar_editar">Editar</button>
-        <button id="cancelar_editar">Cancelar</button>
+        <button type="button" id="confirmar_editar">Editar</button>
+        <button type="button" id="cancelar_editar">Cancelar</button>
       </div>
     </dialog>
-    <dialog class="confirmacion" id="borrar_perfil">
-      <h3>¿Quieres borrar tu perfil?</h3>
+    <dialog class="confirmacion" id="borrar_perfil" aria-labelledby="titulo_borrar_perfil">
+      <h3 id="titulo_borrar_perfil">¿Quieres borrar tu perfil?</h3>
       <div>
-        <button id="si">Si</button>
-        <button id="no">No</button>
+        <button type="button" id="si">Sí</button>
+        <button type="button" id="no">No</button>
       </div>
     </dialog>
     <dialog-ticket></dialog-ticket>
@@ -100,6 +99,14 @@ const vistas = {
 
 function navegarA(nombreVista) {
   pintarOpciones();
+  document.querySelector('#nav_inicio')?.setAttribute(
+    'aria-current',
+    nombreVista === 'inicio' ? 'page' : 'false'
+  );
+  document.querySelector('#nav_menu')?.setAttribute(
+    'aria-current',
+    nombreVista === 'menu' ? 'page' : 'false'
+  );
   window.scrollTo({
     top: 0,
     behavior: 'smooth',
@@ -136,7 +143,7 @@ export function generarMenu(categoria) {
   navegarA('menu');
   const main = document.querySelector('main');
   if (main) main.className = 'menu';
-  generarOpcionesCategoria(document.querySelector('.opciones-categorias'), categoria);
+  generarOpcionesCategoria(document.querySelector('.opciones-categorias'), categoria ?? 'Todo');
   document.querySelector('.contenido_menu')?.appendChild(generarComidas(categoria));
   document.querySelector('.compra').classList.toggle('ocultar', carrito.articulos < 1);
 
@@ -286,8 +293,8 @@ export function pintarCarrito() {
   const articulos_desk = document.querySelector('#articulos_desk');
   precio.textContent = `$ ${carrito.total}`;
   precio_desk.textContent = `$ ${carrito.total}`;
-  articulos.textContent = `${carrito.articulos} articulos`;
-  articulos_desk.textContent = `${carrito.articulos} articulos`;
+  articulos.textContent = `${carrito.articulos} artículos`;
+  articulos_desk.textContent = `${carrito.articulos} artículos`;
 }
 
 export function pintarPerfil() {

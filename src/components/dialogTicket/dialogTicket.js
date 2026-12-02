@@ -6,9 +6,10 @@ template.innerHTML = /* html */ `
         <functional-card
             imagen="/src/assets/svg/error.svg"
             id="cerrar"
+            aria-label="Cerrar detalles del pedido"
         ></functional-card>
         <h2>Detalles de compra</h2>
-        <p>Orden #<span id="pedido"></span> para <span id="nombre">Jesus Ivan</span></p>
+        <p>Orden #<span id="pedido"></span> para <span id="nombre">Cliente</span></p>
         <p id="fecha"></p>
         <p id="estado"></p>
         <table>
@@ -28,8 +29,8 @@ template.innerHTML = /* html */ `
         </div>
          <div class="ticket__footer">
           <h3>Gracias por vivir</h3>
-          <div class="barcode-fake" aria-label="Código de barras"></div>
-          <button id="btn_cerrar">Cerrar</button>
+          <div class="barcode-fake" aria-hidden="true"></div>
+          <button type="button" id="btn_cerrar">Cerrar</button>
         </div>
     </dialog>`;
 

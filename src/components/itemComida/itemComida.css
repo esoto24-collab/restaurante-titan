@@ -1,20 +1,19 @@
 :host {
   display: grid;
-  /* Columna 1: texto/nombre flexible | Columna 2: cantidad fija al contenido | Columna 3: precio con límite controlado */
-  grid-template-columns: minmax(0, 1fr) auto minmax(92px, max-content);
+  grid-template-columns: minmax(0, 1fr) auto minmax(82px, max-content);
   align-items: center;
-  gap: 12px;
-  border: 2px solid var(--border, #eadfd3);
+  gap: 10px;
+  border: 2px solid var(--border-subtle, #e2d5c4);
   background: var(--surface-soft, #fffaf4);
-  padding: 10px 14px;
+  padding: 10px 12px;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(35, 25, 20, 0.04);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   transition:
-    border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.22s ease;
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
   animation: itemEntrar 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   p {
@@ -22,15 +21,15 @@
   }
 
   functional-card {
-    width: 32px;
+    --fc-size: 38px;
     flex-shrink: 0;
   }
 
   &:hover {
-    border-color: #e3c2a7;
+    border-color: var(--color-orange, #ea7e1f);
     background: var(--surface, #ffffff);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(35, 25, 20, 0.07);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.09);
   }
 
   &.is-removing {
@@ -47,7 +46,6 @@
   align-items: center;
 }
 
-/* Columna 1: Nombre que baja de línea + dato secundario */
 .item_dato {
   flex-direction: column;
   align-items: flex-start;
@@ -58,88 +56,41 @@
     font-weight: 700;
     font-size: 0.9rem;
     line-height: 1.25;
-    color: var(--ink, #231914);
+    color: var(--ink, #14110f);
     white-space: normal;
-    overflow-wrap: anywhere; /* Baja aunque sea una palabra o texto largo */
+    overflow-wrap: anywhere;
   }
 
   > :nth-child(2) {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     line-height: 1.2;
-    color: var(--ink-muted, #6e5c52);
+    color: var(--ink-muted, #4a3f38);
     font-variant-numeric: tabular-nums;
   }
 }
 
-/* Columna 2: Cantidad centrada, sin encogerse ni moverse */
 .item_cantidad {
   justify-content: center;
   flex-shrink: 0;
-  gap: 8px;
+  gap: 6px;
 
-  button {
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
-    border-radius: 8px;
-    border: 1.5px solid var(--border, #eadfd3);
-    background: var(--surface, #ffffff);
-    color: var(--ink, #231914);
-    font-size: 0.88rem;
-    font-weight: 700;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    transition:
-      transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 0.18s ease,
-      border-color 0.18s ease,
-      color 0.18s ease;
-
-    &:hover {
-      border-color: var(--accent, #e04f24);
-      background: var(--accent-soft, #fff0ea);
-      color: var(--accent, #e04f24);
-      transform: translateY(-1px);
-    }
-
-    &:active {
-      transform: scale(0.88);
-    }
-  }
-
-  span,
-  input {
+  .item_cantidad-valor {
     min-width: 24px;
     text-align: center;
-    font-weight: 700;
-    font-size: 0.88rem;
-    color: var(--ink, #231914);
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: var(--ink, #14110f);
     font-variant-numeric: tabular-nums;
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .is-updated {
-    animation: cantidadPulso 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-/* Columna 3: Precio alineado a la derecha sin partirse en 2 líneas */
 .item_precio {
   justify-content: flex-end;
   text-align: right;
   flex-shrink: 0;
-  gap: 8px;
-  font-weight: 700;
-  font-size: 0.92rem;
-  color: var(--ink, #231914);
+  font-weight: 800;
+  font-size: 0.94rem;
+  color: var(--ink, #14110f);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  transition:
-    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.2s ease;
-
-  &.is-updated {
-    animation: cantidadPulso 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-  }
 }

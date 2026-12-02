@@ -2,17 +2,14 @@ import styles from './comidaCard.css' with { type: 'css' };
 
 const template = document.createElement('template');
 template.innerHTML = /* html */ `
-    <img
-        class="comida__imagen"
-        src="https://via.placeholder.com/100"
-    />
+    <img class="comida__imagen" src="" alt="" />
     <div class="comida__informacion">
         <h3>Comida</h3>
-        <p>Informacion de la comida en cuestion como lo puedes ser sus ingredientes</p>
+        <p></p>
         <hr>
         <div>
-            <strong>$120 MXN</strong>
-            <button id="add">Añadir </button>
+            <strong>$0 MXN</strong>
+            <button type="button" id="add">Añadir</button>
         </div>
     </div>
     `;
@@ -25,13 +22,27 @@ class ComidaCard extends HTMLElement {
   }
 
   connectedCallback() {
-    const html = template.content.cloneNode(true);
-    html.querySelector("h3").textContent = this.getAttribute("nombre") ?? "Comida"
-    html.querySelector("p").textContent = this.getAttribute("descripcion") ?? "descripcion"
-    html.querySelector("strong").textContent = "$"+(this.getAttribute("precio") ?? "0")+ " MXN" 
-    html.querySelector("img").src = this.getAttribute("imagen")
-    this.shadowRoot.appendChild(html);
-    this.enlazarEventos()
+    if (this.shadowRoot.childElementCount === 0) {
+      const html = template.content.cloneNode(true);
+      this.shadowRoot.appendChild(html);
+      this.enlazarEventos();
+    }
+
+    const nombre = this.getAttribute('nombre') ?? 'Comida';
+    const descripcion = this.getAttribute('descripcion') ?? '';
+    const precio = this.getAttribute('precio') ?? '0';
+    const imagen = this.getAttribute('imagen') ?? '/src/assets/img/categoriaPizza.jpg';
+
+    this.shadowRoot.querySelector('h3').textContent = nombre;
+    this.shadowRoot.querySelector('p').textContent = descripcion;
+    this.shadowRoot.querySelector('strong').textContent = `$${precio} MXN`;
+
+    const img = this.shadowRoot.querySelector('img');
+    img.src = imagen;
+    img.alt = `Platillo ${nombre}`;
+
+    const btn = this.shadowRoot.querySelector('#add');
+    btn.setAttribute('aria-label', `Añadir ${nombre} al pedido`);
   }
 
   enlazarEventos() {
@@ -48,18 +59,16 @@ class ComidaCard extends HTMLElement {
         composed: true,
       });
 
-      this.dispatchEvent(evento)
+      this.dispatchEvent(evento);
     });
   }
-
 
   static get observedAttributes() {
     return ['nombre', 'descripcion', 'precio', 'imagen'];
   }
 
-
-  get nombre(){
-     return this.getAttribute('nombre');
+  get nombre() {
+    return this.getAttribute('nombre');
   }
 
   set nombre(value) {
@@ -75,11 +84,11 @@ class ComidaCard extends HTMLElement {
   }
 
   set precio(value) {
-    this.setAttribute('precio',value);
+    this.setAttribute('precio', value);
   }
 
-  set imagen(value){
-    this.setAttribute('imagen',value);
+  set imagen(value) {
+    this.setAttribute('imagen', value);
   }
 }
 

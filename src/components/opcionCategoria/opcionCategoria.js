@@ -2,10 +2,12 @@ import styles from './opcionCategoria.css' with { type: 'css' };
 
 const template = document.createElement('template');
 template.innerHTML = /* html */ `
-  <button type="button" class="opcion"></button>
+  <button type="button" class="opcion" aria-pressed="false"></button>
 `;
 
 class OpcionCategoria extends HTMLElement {
+  #observer = null;
+
   static get observedAttributes() {
     return ['texto'];
   }
@@ -24,6 +26,14 @@ class OpcionCategoria extends HTMLElement {
 
   connectedCallback() {
     this._render();
+    this.#sincronizarEstado();
+
+    this.#observer = new MutationObserver(() => this.#sincronizarEstado());
+    this.#observer.observe(this, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  disconnectedCallback() {
+    this.#observer?.disconnect();
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
@@ -44,9 +54,15 @@ class OpcionCategoria extends HTMLElement {
     return this.getAttribute('texto');
   }
 
+  #sincronizarEstado() {
+    if (this._boton) {
+      this._boton.setAttribute('aria-pressed', String(this.classList.contains('activa')));
+    }
+  }
+
   _render() {
     if (this._boton) {
-      this._boton.textContent = this.getAttribute('texto') ?? 'Categoria';
+      this._boton.textContent = this.getAttribute('texto') ?? 'Categoría';
     }
   }
 }
