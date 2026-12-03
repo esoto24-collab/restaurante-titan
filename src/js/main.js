@@ -11,6 +11,7 @@ import '../components/dialogTicket/dialogTicket.js';
 import '../components/perfilCard/perfilCard.js';
 import '../components/avisoPop/avisoPop.js';
 import '../components/itemComida/itemComida.js';
+import '../components/comidaItem/comidaItem.js';
 
 import { generarRedesSociales } from './redesSociales.js';
 import { mostrarAviso, convertirFecha } from './helpers.js';
@@ -40,6 +41,7 @@ const opcionCrearCuenta = document.querySelector('#opcion-crear-cuenta');
 const opcionIniciarSesion = document.querySelector('#opcion-iniciar-sesion');
 const opcionSalirCuenta = document.querySelector('#opcion-salir-cuenta');
 
+const navTitulo = document.querySelector('#titulo');
 const navInicio = document.querySelector('#nav_inicio');
 const navMenu = document.querySelector('#nav_menu');
 const navEstadisticas = document.querySelector('#nav_estadisticas');
@@ -124,6 +126,10 @@ opcionSalirCuenta?.addEventListener('click', () => {
   cerrarSesion();
   cambiarEstadoMenu(true);
   mostrarAviso('Sesión cerrada.', { tipo: 'info' });
+  generarInicio();
+});
+
+navTitulo?.addEventListener('click', () => {
   generarInicio();
 });
 
@@ -280,6 +286,8 @@ function navegarDesdeHash() {
       break;
   }
 }
+
+document?.addEventListener('borrar-comida', () => {});
 
 window.addEventListener('hashchange', navegarDesdeHash);
 

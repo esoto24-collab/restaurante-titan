@@ -25,7 +25,7 @@ const adminInicial = crearUsuario(
   'jesusivan@mail',
   '2000-01-01',
   '6120000000',
-  '11111111',
+  '1',
   'admin'
 );
 usuarios.push(adminInicial);
@@ -152,21 +152,14 @@ export function esAdmin() {
   return obtenerRolActivo() === 'admin';
 }
 
-export function agregarComidaCatalogo({
-  nombre,
-  descripcion,
-  precio,
-  categoria,
-  stock,
-  imagen,
-}) {
+export function agregarComidaCatalogo({ nombre, descripcion, precio, categoria, stock, imagen }) {
   const imagenFinal =
     (typeof imagen === 'string' && imagen.trim()) ||
     IMAGEN_POR_CATEGORIA[categoria] ||
     '/src/assets/img/categoriaPizza.jpg';
 
   const nuevoProducto = crearProducto(
-    comidas.length + 1,
+    Math.max(0, ...comidas.map((c) => Number(c.getId()))) + 1,
     nombre.trim(),
     categoria,
     Number(precio),
@@ -179,8 +172,35 @@ export function agregarComidaCatalogo({
 }
 
 export function buscarComidaPorNombre(nombre) {
-  const objetivo = String(nombre ?? '').trim().toLowerCase();
+  const objetivo = String(nombre ?? '')
+    .trim()
+    .toLowerCase();
   return comidas.find((item) => item.getNombre().trim().toLowerCase() === objetivo) ?? null;
+}
+
+export function actualizarComidaCatalogo(
+  id,
+  { nombre, descripcion, precio, categoria, stock, imagen }
+) {
+  const indice = comidas.findIndex((item) => String(item.getId()) === String(id));
+  if (indice === -1) return false;
+
+  const imagenFinal =
+    (typeof imagen === 'string' && imagen.trim()) ||
+    IMAGEN_POR_CATEGORIA[categoria] ||
+    '/src/assets/img/categoriaPizza.jpg';
+
+  comidas[indice] = crearProducto(
+    comidas[indice].getId(),
+    nombre.trim(),
+    categoria,
+    Number(precio),
+    descripcion.trim(),
+    Math.max(0, Math.trunc(Number(stock))),
+    imagenFinal
+  );
+
+  return true;
 }
 
 export function obtenerEstadisticas() {
@@ -265,4 +285,11 @@ export function limpiarCarrito() {
   carrito.articulos = 0;
   carrito.total = 0;
   carrito.comidas = [];
+}
+
+export function eliminarComidaCatalogo(id) {
+  const indice = comidas.findIndex((item) => String(item.getId()) === String(id));
+  if (indice === -1) return false;
+  comidas.splice(indice, 1);
+  return true;
 }

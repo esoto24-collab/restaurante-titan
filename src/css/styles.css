@@ -1385,31 +1385,12 @@ footer {
 
     .metrica-card__etiqueta {
       align-self: flex-start;
-      padding: 0.2rem 0.65rem;
-      border-radius: 999px;
-      border: 2px solid #000000;
-      background-color: var(--color-yellow);
-      color: var(--ink-on-accent);
+      color: var(--ink);
       font-family: var(--font-subtitle);
-      font-size: 0.78rem;
+      font-size: 1.2rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-    }
-
-    &.metrica-card--pedidos .metrica-card__etiqueta {
-      background-color: var(--color-orange);
-    }
-
-    &.metrica-card--usuarios .metrica-card__etiqueta {
-      background-color: var(--surface-soft);
-      color: var(--ink);
-      border-color: var(--border-card);
-    }
-
-    &.metrica-card--ganancias .metrica-card__etiqueta {
-      background-color: #22c55e;
-      color: #052e16;
     }
 
     .metrica-card__valor {
@@ -1420,12 +1401,6 @@ footer {
       font-variant-numeric: tabular-nums;
       overflow-wrap: anywhere;
       margin-top: 0.25rem;
-    }
-
-    .metrica-card__detalle {
-      font-size: 0.84rem;
-      color: var(--ink-muted);
-      font-weight: 600;
     }
   }
 
@@ -1479,6 +1454,13 @@ footer {
       }
     }
   }
+
+  .estadisticas__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  width: 100%;
+}
 
   .estadisticas__acciones {
     display: flex;
@@ -1541,57 +1523,6 @@ footer {
     }
   }
 
-  .filtro-popover-wrap {
-    position: relative;
-  }
-
-  .filtro-popover {
-    position: absolute;
-    top: calc(100% + 10px);
-    right: 0;
-    z-index: 40;
-    width: min(82vw, 240px);
-    padding: 0.9rem;
-    background-color: var(--surface);
-    color: var(--ink);
-    border: 3px solid var(--border-card);
-    border-radius: 14px;
-    box-shadow: var(--sombra-grande);
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-
-    &.ocultar {
-      display: none;
-    }
-
-    label {
-      font-size: 0.8rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ink-muted);
-    }
-
-    select {
-      width: 100%;
-      min-height: 40px;
-      padding: 0.4rem 0.6rem;
-      border: 2px solid var(--border-card);
-      border-radius: 8px;
-      background-color: var(--surface-soft);
-      color: var(--ink);
-      font-family: inherit;
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-  }
-
-  .estadisticas__lista {
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-  }
 
   .estadisticas__vacio {
     margin: 0;
@@ -1604,127 +1535,6 @@ footer {
     font-weight: 700;
   }
 
-  .stat-comida-item {
-    display: grid;
-    grid-template-columns: 76px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.85rem 1rem;
-    background-color: var(--surface);
-    border: 3px solid var(--border-card);
-    border-radius: var(--radio-medio);
-    box-shadow: 4px 4px 0 var(--shadow-color);
-    transition:
-      transform 0.14s ease,
-      box-shadow 0.14s ease;
-
-    &:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 6px 6px 0 var(--shadow-color);
-    }
-
-    .stat-comida-item__img {
-      width: 76px;
-      height: 76px;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 2.5px solid var(--border-card);
-    }
-
-    .stat-comida-item__info {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-
-    .stat-comida-item__cabecera {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-
-      h3 {
-        margin: 0;
-        font-family: var(--font-title);
-        font-size: 1.05rem;
-        line-height: 1.2;
-      }
-    }
-
-    .stat-comida-item__categoria {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.15rem 0.6rem;
-      border-radius: 999px;
-      border: 2px solid #000000;
-      background-color: var(--color-yellow);
-      color: var(--ink-on-accent);
-      font-size: 0.76rem;
-      font-weight: 800;
-    }
-
-    .stat-comida-item__desc {
-      margin: 0;
-      font-size: 0.88rem;
-      color: var(--ink-muted);
-      line-height: 1.4;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .stat-comida-item__meta {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 0.35rem;
-      flex-shrink: 0;
-    }
-
-    .stat-comida-item__precio {
-      font-size: 1.05rem;
-      font-weight: 900;
-      color: var(--price-ink);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .stat-comida-item__stock {
-      padding: 0.2rem 0.6rem;
-      border-radius: 8px;
-      border: 2px solid var(--border-card);
-      background-color: var(--surface-soft);
-      font-size: 0.8rem;
-      font-weight: 700;
-      white-space: nowrap;
-
-      &.agotado {
-        background-color: #b91c1c;
-        color: #ffffff;
-        border-color: #000000;
-      }
-    }
-
-    @media (max-width: 600px) {
-      grid-template-columns: 64px minmax(0, 1fr);
-
-      .stat-comida-item__img {
-        width: 64px;
-        height: 64px;
-      }
-
-      .stat-comida-item__meta {
-        grid-column: 1 / -1;
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        padding-top: 0.5rem;
-        border-top: 2px dashed var(--border-subtle);
-      }
-    }
-  }
 }
 
 /* ========================

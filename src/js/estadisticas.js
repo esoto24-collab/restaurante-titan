@@ -1,7 +1,9 @@
 import {
   IMAGEN_POR_CATEGORIA,
+  actualizarComidaCatalogo,
   agregarComidaCatalogo,
   comidas,
+  eliminarComidaCatalogo,
   obtenerEstadisticas,
 } from './estado.js';
 import { mostrarAviso } from './helpers.js';
@@ -14,11 +16,18 @@ const MONEDA_MXN = new Intl.NumberFormat('es-MX', {
 });
 
 export function plantillaEstadisticas() {
-  const opcionesCat = CATEGORIAS_COMIDA.map(
-    (cat) => `<option value="${cat}">${cat}</option>`
-  ).join('');
+  const opcionesCat = CATEGORIAS_COMIDA.map((cat) => `<option value="${cat}">${cat}</option>`).join(
+    ''
+  );
 
   return /* html */ `
+    <dialog class="confirmacion" id="borrar_comida" aria-labelledby="titulo_borrar_comida">
+      <h3 id="titulo_borrar_comida">¿Quieres borrar <span id="nombre_borrar_comida"></span>?</h3>
+      <div>
+        <button type="button" id="si_borrar_comida">Sí</button>
+        <button type="button" id="no_borrar_comida">No</button>
+      </div>
+    </dialog>
     <section class="estadisticas__encabezado">
       <div class="informacion">
         <h1>Estadísticas</h1>
@@ -30,22 +39,18 @@ export function plantillaEstadisticas() {
       <article class="metrica-card metrica-card--comidas">
         <span class="metrica-card__etiqueta">Comidas</span>
         <strong class="metrica-card__valor" id="stat_comidas">0</strong>
-        <span class="metrica-card__detalle">Platillos registrados</span>
       </article>
       <article class="metrica-card metrica-card--pedidos">
         <span class="metrica-card__etiqueta">Pedidos</span>
         <strong class="metrica-card__valor" id="stat_pedidos">0</strong>
-        <span class="metrica-card__detalle">Órdenes totales</span>
       </article>
       <article class="metrica-card metrica-card--usuarios">
         <span class="metrica-card__etiqueta">Usuarios</span>
         <strong class="metrica-card__valor" id="stat_usuarios">0</strong>
-        <span class="metrica-card__detalle">Cuentas activas</span>
       </article>
       <article class="metrica-card metrica-card--ganancias">
         <span class="metrica-card__etiqueta">Ganancias</span>
         <strong class="metrica-card__valor" id="stat_ganancias">$0.00 MXN</strong>
-        <span class="metrica-card__detalle">Suma de pedidos</span>
       </article>
     </section>
 
@@ -65,38 +70,8 @@ export function plantillaEstadisticas() {
           />
         </div>
 
-        <div class="estadisticas__acciones">
-          <div class="filtro-popover-wrap">
-            <button
-              type="button"
-              id="btn_filtro_stats"
-              class="btn-cuadro"
-              aria-haspopup="true"
-              aria-expanded="false"
-              aria-label="Filtrar y ordenar comidas"
-              title="Filtrar y ordenar"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-                <path d="M3 6h18M7 12h10M10 18h4"></path>
-              </svg>
-            </button>
-            <div id="menu_filtro_stats" class="filtro-popover ocultar" role="menu">
-              <label for="filtro_categoria_stats">Categoría</label>
-              <select id="filtro_categoria_stats">
-                <option value="Todas">Todas</option>
-                ${opcionesCat}
-              </select>
-              <label for="orden_comida_stats">Ordenar por</label>
-              <select id="orden_comida_stats">
-                <option value="reciente">Original</option>
-                <option value="nombre-asc">Nombre (A - Z)</option>
-                <option value="precio-asc">Precio: menor a mayor</option>
-                <option value="precio-desc">Precio: mayor a menor</option>
-                <option value="stock-asc">Stock: menor a mayor</option>
-              </select>
-            </div>
-          </div>
 
+        <div class="estadisticas__acciones">
           <button
             type="button"
             id="btn_agregar_comida"
@@ -226,7 +201,8 @@ export function inicializarEstadisticas(main) {
   const statPedidos = main.querySelector('#stat_pedidos');
   const statUsuarios = main.querySelector('#stat_usuarios');
   const statGanancias = main.querySelector('#stat_ganancias');
-
+  const dialogBorrar = main.querySelector('#borrar_comida');
+  const nombreBorrar = main.querySelector('#nombre_borrar_comida');
   const inputBuscar = main.querySelector('#buscar_comida_stats');
   const btnFiltro = main.querySelector('#btn_filtro_stats');
   const menuFiltro = main.querySelector('#menu_filtro_stats');
@@ -236,6 +212,8 @@ export function inicializarEstadisticas(main) {
 
   const btnAgregar = main.querySelector('#btn_agregar_comida');
   const dialog = main.querySelector('#dialog_agregar_comida');
+  const tituloDialog = main.querySelector('#titulo_agregar_comida'); // NUEVO
+  const btnGuardar = main.querySelector('#guardar_comida'); // NUEVO
   const btnCerrarDialog = main.querySelector('#cerrar_dialog_comida');
   const btnCancelar = main.querySelector('#cancelar_comida');
   const form = main.querySelector('#form_agregar_comida');
@@ -251,6 +229,8 @@ export function inicializarEstadisticas(main) {
   const imgPreview = main.querySelector('#comida_imagen_preview');
 
   let imagenArchivoDataUrl = '';
+  let idEditando = null;
+  let idBorrando = null;
 
   function actualizarMetricas() {
     const { totalComidas, totalPedidos, totalUsuarios, totalGanancias } = obtenerEstadisticas();
@@ -310,53 +290,15 @@ export function inicializarEstadisticas(main) {
 
     const fragment = document.createDocumentFragment();
     for (const comida of items) {
-      const card = document.createElement('article');
-      card.className = 'stat-comida-item';
-
-      const img = document.createElement('img');
-      img.className = 'stat-comida-item__img';
-      img.src = comida.getImagen() || '/src/assets/img/categoriaPizza.jpg';
-      img.alt = comida.getNombre();
-      img.loading = 'lazy';
-
-      const info = document.createElement('div');
-      info.className = 'stat-comida-item__info';
-
-      const cabecera = document.createElement('div');
-      cabecera.className = 'stat-comida-item__cabecera';
-
-      const titulo = document.createElement('h3');
-      titulo.textContent = comida.getNombre();
-
-      const badgeCategoria = document.createElement('span');
-      badgeCategoria.className = 'stat-comida-item__categoria';
-      badgeCategoria.textContent = comida.getIdCategoriasComida();
-
-      cabecera.append(titulo, badgeCategoria);
-
-      const desc = document.createElement('p');
-      desc.className = 'stat-comida-item__desc';
-      desc.textContent = comida.getDescripcion();
-
-      info.append(cabecera, desc);
-
-      const meta = document.createElement('div');
-      meta.className = 'stat-comida-item__meta';
-
-      const precio = document.createElement('strong');
-      precio.className = 'stat-comida-item__precio';
-      precio.textContent = `$${MONEDA_MXN.format(comida.getPrecio())} MXN`;
-
-      const stock = comida.getStock();
-      const badgeStock = document.createElement('span');
-      badgeStock.className =
-        stock <= 0 ? 'stat-comida-item__stock agotado' : 'stat-comida-item__stock';
-      badgeStock.textContent = stock <= 0 ? 'Agotado (0)' : `Stock: ${stock}`;
-
-      meta.append(precio, badgeStock);
-
-      card.append(img, info, meta);
-      fragment.appendChild(card);
+      const item = document.createElement('comida-item');
+      item.idComida = comida.getId();
+      item.nombre = comida.getNombre();
+      item.descripcion = comida.getDescripcion();
+      item.categoria = comida.getIdCategoriasComida();
+      item.precio = comida.getPrecio();
+      item.stock = comida.getStock();
+      item.imagen = comida.getImagen() ?? '';
+      fragment.appendChild(item);
     }
 
     listaComidas.appendChild(fragment);
@@ -382,6 +324,13 @@ export function inicializarEstadisticas(main) {
     errorBox.hidden = false;
   }
 
+  // NUEVO: cambia textos del modal según el modo
+  function aplicarModoModal() {
+    const editando = idEditando !== null;
+    if (tituloDialog) tituloDialog.textContent = editando ? 'Editar Comida' : 'Nueva Comida';
+    if (btnGuardar) btnGuardar.textContent = editando ? 'Guardar cambios' : 'Guardar comida';
+  }
+
   inputBuscar?.addEventListener('input', renderizarLista);
   selectCategoria?.addEventListener('change', renderizarLista);
   selectOrden?.addEventListener('change', renderizarLista);
@@ -405,6 +354,8 @@ export function inicializarEstadisticas(main) {
   document.addEventListener('click', cerrarPopover, { signal: main._estadisticasAbort?.signal });
 
   btnAgregar?.addEventListener('click', () => {
+    idEditando = null; // modo agregar
+    aplicarModoModal();
     form?.reset();
     imagenArchivoDataUrl = '';
     if (inputStock) inputStock.value = '10';
@@ -414,10 +365,71 @@ export function inicializarEstadisticas(main) {
     inputNombre?.focus();
   });
 
+  // NUEVO: el evento burbujea desde <comida-item> hasta la lista
+  listaComidas?.addEventListener('editar-comida', (e) => {
+    const comida = comidas.find((c) => String(c.getId()) === String(e.detail.id));
+    if (!comida) return;
+
+    idEditando = comida.getId();
+    aplicarModoModal();
+    form?.reset();
+    limpiarErrorModal();
+
+    inputNombre.value = comida.getNombre();
+    inputDescripcion.value = comida.getDescripcion();
+    inputPrecio.value = comida.getPrecio();
+    inputStock.value = comida.getStock();
+    selectNuevaCategoria.value = comida.getIdCategoriasComida();
+
+    // Un input type="file" no se puede rellenar por código:
+    // si la imagen es un data URL se conserva en memoria; si no, va al campo URL.
+    const imagen = comida.getImagen() ?? '';
+    if (imagen.startsWith('data:')) {
+      imagenArchivoDataUrl = imagen;
+      inputImagenUrl.value = '';
+    } else {
+      imagenArchivoDataUrl = '';
+      inputImagenUrl.value = imagen;
+    }
+
+    actualizarPreview();
+    dialog?.showModal();
+    inputNombre?.focus();
+  });
+
   const cerrarModal = () => {
     limpiarErrorModal();
+    idEditando = null; 
     dialog?.close();
   };
+
+  listaComidas?.addEventListener('borrar-comida', (e) => {
+    const comida = comidas.find((c) => String(c.getId()) === String(e.detail.id));
+    if (!comida) return;
+
+    idBorrando = comida.getId();
+    if (nombreBorrar) nombreBorrar.textContent = `"${comida.getNombre()}"`;
+    dialogBorrar?.showModal();
+  });
+
+  dialogBorrar?.querySelector('#si_borrar_comida')?.addEventListener('click', () => {
+    const comida = comidas.find((c) => String(c.getId()) === String(idBorrando));
+    const nombre = comida?.getNombre() ?? '';
+
+    if (idBorrando !== null && eliminarComidaCatalogo(idBorrando)) {
+      actualizarMetricas();
+      renderizarLista();
+      mostrarAviso(`Se eliminó "${nombre}" del menú.`, { tipo: 'exito' });
+    }
+
+    idBorrando = null;
+    dialogBorrar.close();
+  });
+
+  dialogBorrar?.querySelector('#no_borrar_comida')?.addEventListener('click', () => {
+    idBorrando = null;
+    dialogBorrar.close();
+  });
 
   btnCerrarDialog?.addEventListener('click', cerrarModal);
   btnCancelar?.addEventListener('click', cerrarModal);
@@ -485,19 +497,25 @@ export function inicializarEstadisticas(main) {
       return;
     }
 
-    agregarComidaCatalogo({
-      nombre,
-      descripcion,
-      precio,
-      categoria,
-      stock,
-      imagen,
-    });
+    const datos = { nombre, descripcion, precio, categoria, stock, imagen };
+    const editando = idEditando !== null;
 
-    cerrarModal();
+    if (editando) {
+      const actualizada = actualizarComidaCatalogo(idEditando, datos);
+      if (!actualizada) {
+        mostrarErrorModal('No se encontró la comida a editar.');
+        return;
+      }
+    } else {
+      agregarComidaCatalogo(datos);
+    }
+
+    cerrarModal(); // también pone idEditando = null
     actualizarMetricas();
     renderizarLista();
-    mostrarAviso(`Se añadió "${nombre}" al menú.`, { tipo: 'exito' });
+    mostrarAviso(editando ? `Se actualizó "${nombre}".` : `Se añadió "${nombre}" al menú.`, {
+      tipo: 'exito',
+    });
   });
 
   actualizarMetricas();
