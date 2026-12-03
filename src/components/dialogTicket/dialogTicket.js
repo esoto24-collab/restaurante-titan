@@ -5,7 +5,7 @@ const template = document.createElement('template');
 template.innerHTML = /* html */ `
     <dialog>
         <functional-card
-            imagen="/src/assets/svg/error.svg"
+            imagen="src/assets/svg/error.svg"
             id="cerrar"
             aria-label="Cerrar detalles del pedido"
         ></functional-card>

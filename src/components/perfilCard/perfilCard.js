@@ -4,7 +4,7 @@ const template = document.createElement('template');
 template.innerHTML = /* html */ `
       <div class="perfil__nombre">
           <div class="perfil__avatar" aria-hidden="true">
-            <img src="/src/assets/svg/user.svg" alt="" />
+            <img src="src/assets/svg/user.svg" alt="" />
           </div>
           <h3 id="nombre_usuario">Usuario</h3>
       </div>

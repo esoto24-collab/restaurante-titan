@@ -16,8 +16,8 @@ const campos = [
     tipo: 'email',
     ejemplo: 'ana@ejemplo.com',
     error: 'error-correo',
-    minimo: "10",
-    maximo: "22",
+    minimo: "5",
+    maximo: "100",
   },
   {
     identificador: 'fecha-nacimiento',

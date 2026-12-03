@@ -86,18 +86,20 @@
   }
 }
 
-:host([data-interacted='true']) input:invalid {
+:host([data-interacted='true']) input:invalid,
+:host([data-interacted='true']) input[aria-invalid='true'] {
   border-color: var(--error-ink, #b91c1c);
   box-shadow: 3px 3px 0 var(--error-ink, #b91c1c);
   animation: shake 0.3s ease-in-out;
 }
 
-:host([data-interacted='true']) input:valid {
+:host([data-interacted='true']) input:valid:not([aria-invalid='true']) {
   border-color: var(--success-ink, #15803d);
   box-shadow: 3px 3px 0 var(--success-ink, #15803d);
 }
 
-:host([data-interacted='true']) input:invalid ~ span {
+:host([data-interacted='true']) input:invalid ~ span,
+:host([data-interacted='true']) input[aria-invalid='true'] ~ span {
   display: block;
   animation: fadeInSlide 0.2s ease-in-out forwards;
 }

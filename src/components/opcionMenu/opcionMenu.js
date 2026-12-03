@@ -3,7 +3,7 @@ import styles from './opcionMenu.css' with { type: 'css' };
 const template = document.createElement('template');
 template.innerHTML = /* html */ `
     <button type="button" class="opcion-btn">
-      <img src="/src/assets/svg/log-in.svg" alt="" aria-hidden="true" />
+      <img src="src/assets/svg/log-in.svg" alt="" aria-hidden="true" />
       <p>Iniciar Sesión</p>
     </button>
     `;
@@ -48,7 +48,7 @@ class OpcionMenu extends HTMLElement {
       p.textContent = this.getAttribute('texto') ?? 'Opción Menú';
     }
     if (img) {
-      img.src = this.getAttribute('imagen') ?? '/src/assets/svg/list-menu-2.svg';
+      img.src = this.getAttribute('imagen') ?? 'src/assets/svg/list-menu-2.svg';
     }
   }
 }

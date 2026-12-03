@@ -50,6 +50,15 @@ class FormCampo extends HTMLElement {
       input.pattern = PATRON_SOLO_LETRAS;
     }
 
+    if (input.type === 'date') {
+      const hoy = new Date();
+      const anio = hoy.getFullYear();
+      const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+      const dia = String(hoy.getDate()).padStart(2, '0');
+      input.min = '1900-01-01';
+      input.max = `${anio}-${mes}-${dia}`;
+    }
+
     this.shadowRoot.appendChild(html);
 
     this.enlazarEventos();
@@ -58,8 +67,15 @@ class FormCampo extends HTMLElement {
   enlazarEventos() {
     const input = this.shadowRoot.querySelector('input');
 
-    input.addEventListener('input', () => this.validar());
-    input.addEventListener('change', () => this.validar());
+    input.addEventListener('input', () => {
+      input.setCustomValidity('');
+      this.validar();
+    });
+    input.addEventListener('change', () => {
+      input.setCustomValidity('');
+      this.validar();
+    });
+    input.addEventListener('blur', () => this.validar());
   }
 
   validar() {
@@ -83,9 +99,28 @@ class FormCampo extends HTMLElement {
     return false;
   }
 
+  marcarError(mensaje) {
+    const input = this.shadowRoot?.querySelector('input');
+    if (!input) return;
+    input.setCustomValidity(mensaje);
+    this.validar();
+  }
+
   obtenerMensajeError(input) {
+    if (input.validity.customError) {
+      return input.validationMessage;
+    }
+    if (input.validity.badInput) {
+      return 'El formato introducido no es válido.';
+    }
     if (input.validity.valueMissing) {
       return 'Este campo es obligatorio.';
+    }
+    if (input.validity.rangeOverflow) {
+      return 'La fecha no puede ser mayor a hoy.';
+    }
+    if (input.validity.rangeUnderflow) {
+      return 'La fecha debe ser a partir de 1900.';
     }
     if (input.validity.typeMismatch) {
       return 'El formato introducido no es válido.';

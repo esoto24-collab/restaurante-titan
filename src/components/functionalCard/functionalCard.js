@@ -43,7 +43,7 @@ class FunctionalCard extends HTMLElement {
     const img = this.shadowRoot?.querySelector('img');
     const btn = this.shadowRoot?.querySelector('button');
     if (img) {
-      img.src = this.getAttribute('imagen') ?? '/src/assets/svg/menu.svg';
+      img.src = this.getAttribute('imagen') ?? 'src/assets/svg/menu.svg';
     }
     if (btn) {
       const etiqueta = this.getAttribute('aria-label') || 'Acción';

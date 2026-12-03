@@ -1,8 +1,15 @@
-:host {
+:host,
+:host(:popover-open) {
   position: fixed;
+  inset: auto;
   top: 1rem;
   left: 50%;
   transform: translateX(-50%);
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
   z-index: 250;
   display: block;
   pointer-events: none;

@@ -25,7 +25,7 @@ export function generarComidas(categoria) {
       comidaCard.nombre = nombre;
       comidaCard.descripcion = descripcion;
       comidaCard.precio = precio;
-      comidaCard.imagen = imagen || '/src/assets/img/categoriaPizza.jpg';
+      comidaCard.imagen = imagen || 'src/assets/img/categoriaPizza.jpg';
       comidaCard.stock = stock;
       contenedor.appendChild(comidaCard);
     }

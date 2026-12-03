@@ -28,6 +28,13 @@ export function plantillaEstadisticas() {
         <button type="button" id="no_borrar_comida">No</button>
       </div>
     </dialog>
+    <dialog class="confirmacion" id="confirmar_modificacion_comida" aria-labelledby="titulo_confirmar_modificacion">
+      <h3 id="titulo_confirmar_modificacion"></h3>
+      <div>
+        <button type="button" id="si_confirmar_modificacion">Sí</button>
+        <button type="button" id="no_confirmar_modificacion">No</button>
+      </div>
+    </dialog>
     <section class="estadisticas__encabezado">
       <div class="informacion">
         <h1>Estadísticas</h1>
@@ -79,7 +86,7 @@ export function plantillaEstadisticas() {
             aria-label="Añadir nueva comida"
             title="Añadir comida"
           >
-            <img src="/src/assets/svg/plus.svg" alt="" aria-hidden="true" />
+            <img src="src/assets/svg/plus.svg" alt="" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -162,7 +169,7 @@ export function plantillaEstadisticas() {
             type="text"
             id="comida_imagen_url"
             name="imagenUrl"
-            placeholder="https://... o /src/assets/img/categoriaPizza.jpg"
+            placeholder="https://... o src/assets/img/categoriaPizza.jpg"
           />
           <label class="campo-modal__archivo-label" for="comida_imagen_archivo">
             O subir archivo de imagen
@@ -176,7 +183,7 @@ export function plantillaEstadisticas() {
           <div class="campo-modal__preview">
             <img
               id="comida_imagen_preview"
-              src="/src/assets/img/categoriaPizza.jpg"
+              src="src/assets/img/categoriaPizza.jpg"
               alt="Vista previa de la comida"
             />
             <span>Vista previa</span>
@@ -203,6 +210,8 @@ export function inicializarEstadisticas(main) {
   const statGanancias = main.querySelector('#stat_ganancias');
   const dialogBorrar = main.querySelector('#borrar_comida');
   const nombreBorrar = main.querySelector('#nombre_borrar_comida');
+  const dialogConfirmarMod = main.querySelector('#confirmar_modificacion_comida');
+  const tituloConfirmarMod = main.querySelector('#titulo_confirmar_modificacion');
   const inputBuscar = main.querySelector('#buscar_comida_stats');
   const btnFiltro = main.querySelector('#btn_filtro_stats');
   const menuFiltro = main.querySelector('#menu_filtro_stats');
@@ -231,13 +240,19 @@ export function inicializarEstadisticas(main) {
   let imagenArchivoDataUrl = '';
   let idEditando = null;
   let idBorrando = null;
+  let accionPendienteMod = null;
 
-  function actualizarMetricas() {
-    const { totalComidas, totalPedidos, totalUsuarios, totalGanancias } = obtenerEstadisticas();
-    if (statComidas) statComidas.textContent = String(totalComidas);
-    if (statPedidos) statPedidos.textContent = String(totalPedidos);
-    if (statUsuarios) statUsuarios.textContent = String(totalUsuarios);
-    if (statGanancias) statGanancias.textContent = `$${MONEDA_MXN.format(totalGanancias)} MXN`;
+  async function actualizarMetricas() {
+    try {
+      const { totalComidas, totalPedidos, totalUsuarios, totalGanancias } =
+        await obtenerEstadisticas();
+      if (statComidas) statComidas.textContent = String(totalComidas);
+      if (statPedidos) statPedidos.textContent = String(totalPedidos);
+      if (statUsuarios) statUsuarios.textContent = String(totalUsuarios);
+      if (statGanancias) statGanancias.textContent = `$${MONEDA_MXN.format(totalGanancias)} MXN`;
+    } catch {
+      // si falla, conserva el ultimo valor mostrado
+    }
   }
 
   function obtenerComidasFiltradas() {
@@ -308,7 +323,7 @@ export function inicializarEstadisticas(main) {
     if (!imgPreview) return;
     const urlEscrita = inputImagenUrl?.value.trim();
     const categoriaSel = selectNuevaCategoria?.value ?? 'Pizza';
-    const fallback = IMAGEN_POR_CATEGORIA[categoriaSel] || '/src/assets/img/categoriaPizza.jpg';
+    const fallback = IMAGEN_POR_CATEGORIA[categoriaSel] || 'src/assets/img/categoriaPizza.jpg';
     imgPreview.src = imagenArchivoDataUrl || urlEscrita || fallback;
   }
 
@@ -319,9 +334,10 @@ export function inicializarEstadisticas(main) {
   }
 
   function mostrarErrorModal(msg) {
+    mostrarAviso(msg, { tipo: 'error' });
     if (!errorBox) return;
-    errorBox.textContent = msg;
-    errorBox.hidden = false;
+    errorBox.textContent = '';
+    errorBox.hidden = true;
   }
 
   // NUEVO: cambia textos del modal según el modo
@@ -399,9 +415,50 @@ export function inicializarEstadisticas(main) {
 
   const cerrarModal = () => {
     limpiarErrorModal();
-    idEditando = null; 
+    idEditando = null;
     dialog?.close();
   };
+
+  function pedirConfirmacionModificacion(mensaje, alConfirmar) {
+    if (!dialogConfirmarMod) {
+      alConfirmar();
+      return;
+    }
+    if (tituloConfirmarMod) tituloConfirmarMod.textContent = mensaje;
+    accionPendienteMod = alConfirmar;
+    dialogConfirmarMod.showModal();
+  }
+
+  dialogConfirmarMod?.querySelector('#si_confirmar_modificacion')?.addEventListener('click', async () => {
+    const accion = accionPendienteMod;
+    accionPendienteMod = null;
+    dialogConfirmarMod.close();
+    if (accion) await accion();
+  });
+
+  dialogConfirmarMod?.querySelector('#no_confirmar_modificacion')?.addEventListener('click', () => {
+    accionPendienteMod = null;
+    dialogConfirmarMod.close();
+  });
+
+  function intentarCancelarModal() {
+    if (idEditando !== null) {
+      const nombreActual = inputNombre?.value.trim() || 'esta comida';
+      pedirConfirmacionModificacion(
+        `¿Quieres cancelar la modificación de "${nombreActual}"?`,
+        cerrarModal
+      );
+      return;
+    }
+    cerrarModal();
+  }
+
+  dialog?.addEventListener('cancel', (e) => {
+    if (idEditando !== null) {
+      e.preventDefault();
+      intentarCancelarModal();
+    }
+  });
 
   listaComidas?.addEventListener('borrar-comida', (e) => {
     const comida = comidas.find((c) => String(c.getId()) === String(e.detail.id));
@@ -412,14 +469,19 @@ export function inicializarEstadisticas(main) {
     dialogBorrar?.showModal();
   });
 
-  dialogBorrar?.querySelector('#si_borrar_comida')?.addEventListener('click', () => {
+  dialogBorrar?.querySelector('#si_borrar_comida')?.addEventListener('click', async () => {
     const comida = comidas.find((c) => String(c.getId()) === String(idBorrando));
     const nombre = comida?.getNombre() ?? '';
 
-    if (idBorrando !== null && eliminarComidaCatalogo(idBorrando)) {
-      actualizarMetricas();
-      renderizarLista();
-      mostrarAviso(`Se eliminó "${nombre}" del menú.`, { tipo: 'exito' });
+    if (idBorrando !== null) {
+      try {
+        await eliminarComidaCatalogo(idBorrando);
+        await actualizarMetricas();
+        renderizarLista();
+        mostrarAviso(`Se eliminó "${nombre}" del menú.`, { tipo: 'exito' });
+      } catch (err) {
+        mostrarAviso(err.message || 'No se pudo eliminar la comida.', { tipo: 'error' });
+      }
     }
 
     idBorrando = null;
@@ -431,8 +493,8 @@ export function inicializarEstadisticas(main) {
     dialogBorrar.close();
   });
 
-  btnCerrarDialog?.addEventListener('click', cerrarModal);
-  btnCancelar?.addEventListener('click', cerrarModal);
+  btnCerrarDialog?.addEventListener('click', intentarCancelarModal);
+  btnCancelar?.addEventListener('click', intentarCancelarModal);
 
   selectNuevaCategoria?.addEventListener('change', actualizarPreview);
   inputImagenUrl?.addEventListener('input', () => {
@@ -458,7 +520,7 @@ export function inicializarEstadisticas(main) {
     reader.readAsDataURL(archivo);
   });
 
-  form?.addEventListener('submit', (e) => {
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     limpiarErrorModal();
 
@@ -471,7 +533,7 @@ export function inicializarEstadisticas(main) {
       imagenArchivoDataUrl ||
       inputImagenUrl?.value.trim() ||
       IMAGEN_POR_CATEGORIA[categoria] ||
-      '/src/assets/img/categoriaPizza.jpg';
+      'src/assets/img/categoriaPizza.jpg';
 
     if (nombre.length < 2) {
       mostrarErrorModal('Ingresa un nombre válido de al menos 2 caracteres.');
@@ -500,22 +562,31 @@ export function inicializarEstadisticas(main) {
     const datos = { nombre, descripcion, precio, categoria, stock, imagen };
     const editando = idEditando !== null;
 
-    if (editando) {
-      const actualizada = actualizarComidaCatalogo(idEditando, datos);
-      if (!actualizada) {
-        mostrarErrorModal('No se encontró la comida a editar.');
-        return;
+    const guardarComida = async () => {
+      try {
+        if (editando) {
+          await actualizarComidaCatalogo(idEditando, datos);
+        } else {
+          await agregarComidaCatalogo(datos);
+        }
+
+        cerrarModal(); // también pone idEditando = null
+        await actualizarMetricas();
+        renderizarLista();
+        mostrarAviso(editando ? `Se actualizó "${nombre}".` : `Se añadió "${nombre}" al menú.`, {
+          tipo: 'exito',
+        });
+      } catch (err) {
+        mostrarErrorModal(err.message || 'No se pudo guardar la comida.');
       }
-    } else {
-      agregarComidaCatalogo(datos);
+    };
+
+    if (editando) {
+      pedirConfirmacionModificacion(`¿Quieres guardar los cambios en "${nombre}"?`, guardarComida);
+      return;
     }
 
-    cerrarModal(); // también pone idEditando = null
-    actualizarMetricas();
-    renderizarLista();
-    mostrarAviso(editando ? `Se actualizó "${nombre}".` : `Se añadió "${nombre}" al menú.`, {
-      tipo: 'exito',
-    });
+    await guardarComida();
   });
 
   actualizarMetricas();

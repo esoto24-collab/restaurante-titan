@@ -15,7 +15,13 @@ import '../components/comidaItem/comidaItem.js';
 
 import { generarRedesSociales } from './redesSociales.js';
 import { mostrarAviso, convertirFecha } from './helpers.js';
-import { buscarComidaPorNombre, carrito, cerrarSesion, perfil } from './estado.js';
+import {
+  buscarComidaPorNombre,
+  cargarEstadoInicial,
+  carrito,
+  cerrarSesion,
+  perfil,
+} from './estado.js';
 import {
   generarInicio,
   generarCrearCuenta,
@@ -63,12 +69,12 @@ function cambiarEstadoMenu(ocultar) {
 function cambiarTema() {
   root.classList.toggle('dark');
   if (root.classList.contains('dark')) {
-    btnTema.imagen = '/src/assets/svg/sun.svg';
-    opcionTema.imagen = '/src/assets/svg/sun.svg';
+    btnTema.imagen = 'src/assets/svg/sun.svg';
+    opcionTema.imagen = 'src/assets/svg/sun.svg';
     opcionTema.texto = 'Modo Día';
   } else {
-    btnTema.imagen = '/src/assets/svg/moon.svg';
-    opcionTema.imagen = '/src/assets/svg/moon.svg';
+    btnTema.imagen = 'src/assets/svg/moon.svg';
+    opcionTema.imagen = 'src/assets/svg/moon.svg';
     opcionTema.texto = 'Modo Oscuro';
   }
 }
@@ -122,8 +128,8 @@ opcionPerfil?.addEventListener('click', () => {
   cambiarEstadoMenu(true);
 });
 
-opcionSalirCuenta?.addEventListener('click', () => {
-  cerrarSesion();
+opcionSalirCuenta?.addEventListener('click', async () => {
+  await cerrarSesion();
   cambiarEstadoMenu(true);
   mostrarAviso('Sesión cerrada.', { tipo: 'info' });
   generarInicio();
@@ -291,4 +297,7 @@ document?.addEventListener('borrar-comida', () => {});
 
 window.addEventListener('hashchange', navegarDesdeHash);
 
-navegarDesdeHash();
+(async () => {
+  await cargarEstadoInicial();
+  navegarDesdeHash();
+})();

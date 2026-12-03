@@ -3,9 +3,15 @@ import { actualizarComidas, generarComidas } from './comidas.js';
 import { generarCamposCrear } from './camposCrear.js';
 import { generarCamposIniciar } from './camposIniciar.js';
 import { generarTickets } from './tickets.js';
-import { crearUsuario } from './factory.js';
 import { generarOpcionesCategoria } from './opcionesCategoria.js';
 import {
+  apiEditarPerfil,
+  apiEliminarPerfil,
+  apiLogin,
+  apiRegistro,
+} from './api.js';
+import {
+  aplicarUsuarioDesdeApi,
   buscarComidaPorNombre,
   carrito,
   cerrarSesion,
@@ -14,8 +20,7 @@ import {
   limpiarCarrito,
   pedidos,
   perfil,
-  setPerfil,
-  usuarios,
+  recargarPedidos,
 } from './estado.js';
 import { convertirFecha, mostrarAviso } from './helpers.js';
 import { inicializarEstadisticas, plantillaEstadisticas } from './estadisticas.js';
@@ -60,7 +65,7 @@ const vistas = {
           <h3>Tu Pedido</h3>
           <p id="articulos_desk">0 artículos</p>
           <functional-card
-             imagen="/src/assets/svg/trash.svg"
+             imagen="src/assets/svg/trash.svg"
              id="eliminarPedido"
              aria-label="Vaciar pedido"
           ></functional-card>
@@ -136,6 +141,13 @@ const vistas = {
       <div>
         <button type="button" id="si">Sí</button>
         <button type="button" id="no">No</button>
+      </div>
+    </dialog>
+    <dialog class="confirmacion" id="confirmar_modificacion_perfil" aria-labelledby="titulo_confirmar_perfil">
+      <h3 id="titulo_confirmar_perfil"></h3>
+      <div>
+        <button type="button" id="si_confirmar_perfil">Sí</button>
+        <button type="button" id="no_confirmar_perfil">No</button>
       </div>
     </dialog>
     <dialog-ticket></dialog-ticket>
@@ -220,8 +232,13 @@ function obtenerCategoriaActivaMenu() {
   );
 }
 
-function procesarCompra({ dialogMovil = null, alertaBox = null, alertaTexto = null, btnIrLogin = null } = {}) {
-  const resultado = confirmarPedidoActual();
+async function procesarCompra({
+  dialogMovil = null,
+  alertaBox = null,
+  alertaTexto = null,
+  btnIrLogin = null,
+} = {}) {
+  const resultado = await confirmarPedidoActual();
 
   if (!resultado.ok) {
     if (dialogMovil?.open && alertaBox && alertaTexto) {
@@ -360,7 +377,7 @@ export function generarCrearCuenta() {
   const main = document.querySelector('main');
   if (main) main.className = 'formulario';
   form?.insertBefore(generarCamposCrear(), form.querySelector('button'));
-  form?.addEventListener('submit', (e) => {
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const campos = [...form.querySelectorAll('form-campo')];
     const todosValidos = campos.every((campo) => campo.validar());
@@ -371,19 +388,18 @@ export function generarCrearCuenta() {
     }
 
     const { nombre, correo, fechaNacimiento, telefono, password } = leerCamposFormulario(form);
-    const correoLimpio = correo.trim().toLowerCase();
-    const yaExiste = usuarios.some((u) => u.getCorreo().trim().toLowerCase() === correoLimpio);
 
-    if (yaExiste) {
-      mostrarAviso('Ya existe una cuenta registrada con ese correo.', { tipo: 'error' });
-      return;
+    try {
+      const res = await apiRegistro({ nombre, correo, fechaNacimiento, telefono, password });
+      aplicarUsuarioDesdeApi(res.usuario);
+      mostrarAviso('¡Usuario Creado!', { tipo: 'exito' });
+      generarPerfil();
+    } catch (err) {
+      if (err.message?.toLowerCase().includes('fecha')) {
+        form.querySelector('form-campo[identificador="fecha-nacimiento"]')?.marcarError(err.message);
+      }
+      mostrarAviso(err.message || 'No se pudo crear la cuenta.', { tipo: 'error' });
     }
-
-    const nuevoUsuario = crearUsuario(nombre, correo, fechaNacimiento, telefono, password, 'user');
-    setPerfil(nuevoUsuario);
-    usuarios.push(nuevoUsuario);
-    mostrarAviso('¡Usuario Creado!', { tipo: 'exito' });
-    generarPerfil();
   });
 }
 
@@ -396,7 +412,7 @@ export function generarIniciarSesion() {
     const boton = form.querySelector('button');
     form.insertBefore(generarCamposIniciar(), boton);
   }
-  form?.addEventListener('submit', (e) => {
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const campos = [...form.querySelectorAll('form-campo')];
@@ -408,35 +424,26 @@ export function generarIniciarSesion() {
     }
 
     const { correo, password } = leerCamposFormulario(form);
-    const correoLimpio = correo.trim().toLowerCase();
 
-    const usuarioEncontrado = usuarios.find(
-      (usuario) => usuario.getCorreo().trim().toLowerCase() === correoLimpio
-    );
-
-    if (!usuarioEncontrado) {
-      mostrarAviso('No existe una cuenta registrada con ese correo.', { tipo: 'error' });
-      return;
+    try {
+      const res = await apiLogin({ correo, password });
+      const usuarioActivo = aplicarUsuarioDesdeApi(res.usuario);
+      await recargarPedidos();
+      const rol = usuarioActivo?.getRol();
+      mostrarAviso(
+        rol === 'admin'
+          ? `Sesión iniciada como administrador (${usuarioActivo.getNombre()}).`
+          : 'Sesión iniciada correctamente.',
+        { tipo: 'exito' }
+      );
+      generarInicio();
+    } catch (err) {
+      mostrarAviso(err.message || 'No se pudo iniciar sesión.', { tipo: 'error' });
     }
-
-    if (usuarioEncontrado.getPassword() !== password) {
-      mostrarAviso('La contraseña no es correcta.', { tipo: 'error' });
-      return;
-    }
-
-    setPerfil(usuarioEncontrado);
-    const rol = usuarioEncontrado.getRol();
-    mostrarAviso(
-      rol === 'admin'
-        ? `Sesión iniciada como administrador (${usuarioEncontrado.getNombre()}).`
-        : 'Sesión iniciada correctamente.',
-      { tipo: 'exito' }
-    );
-    generarInicio();
   });
 }
 
-export function generarPerfil() {
+export async function generarPerfil() {
   if (!perfil) {
     mostrarAviso('Debes iniciar sesión para ver tu perfil.', { tipo: 'advertencia' });
     generarIniciarSesion();
@@ -444,13 +451,46 @@ export function generarPerfil() {
   }
 
   navegarA('perfil');
+  try {
+    await recargarPedidos();
+  } catch {
+    // muestra los pedidos ya cargados si falla la recarga
+  }
+
   const mensajeVacio = document.querySelector('#mensaje_vacio');
   const contenedorPedidos = document.querySelector('#pedidos');
   const main = document.querySelector('main');
   const dialogBorrar = document.querySelector('#borrar_perfil');
   const dialogEditar = document.querySelector('#editar_perfil');
+  const dialogConfirmarPerfil = document.querySelector('#confirmar_modificacion_perfil');
+  const tituloConfirmarPerfil = document.querySelector('#titulo_confirmar_perfil');
+  if (!main || !dialogEditar) return;
+
+  let accionPendientePerfil = null;
+  const pedirConfirmacionPerfil = (mensaje, alConfirmar) => {
+    if (!dialogConfirmarPerfil) {
+      alConfirmar();
+      return;
+    }
+    if (tituloConfirmarPerfil) tituloConfirmarPerfil.textContent = mensaje;
+    accionPendientePerfil = alConfirmar;
+    dialogConfirmarPerfil.showModal();
+  };
+
+  dialogConfirmarPerfil?.querySelector('#si_confirmar_perfil')?.addEventListener('click', async () => {
+    const accion = accionPendientePerfil;
+    accionPendientePerfil = null;
+    dialogConfirmarPerfil.close();
+    if (accion) await accion();
+  });
+
+  dialogConfirmarPerfil?.querySelector('#no_confirmar_perfil')?.addEventListener('click', () => {
+    accionPendientePerfil = null;
+    dialogConfirmarPerfil.close();
+  });
+
   dialogEditar.insertBefore(generarCamposCrear(), dialogEditar.querySelector('div'));
-  if (main) main.className = 'usuario';
+  main.className = 'usuario';
   const contenedorPerfil = main.querySelector('#perfil');
   contenedorPerfil.nombre = perfil?.getNombre() ?? 'Usuario';
   contenedorPerfil.correo = perfil?.getCorreo() ?? '';
@@ -459,31 +499,78 @@ export function generarPerfil() {
   ).fecha_nacimiento;
 
   dialogEditar.querySelector('#confirmar_editar')?.addEventListener('click', () => {
-    dialogEditar?.close();
-    const { nombre, correo, fechaNacimiento, telefono } = leerCamposFormulario(dialogEditar);
-    perfil?.setNombre(nombre);
-    perfil?.setCorreo(correo);
-    perfil?.setFechaNacimiento(fechaNacimiento);
-    perfil?.setTelefono(telefono);
-    pintarPerfil();
+    const camposSinPass = [...dialogEditar.querySelectorAll('form-campo')].filter(
+      (campo) => campo.getAttribute('identificador') !== 'password'
+    );
+    const campoPass = dialogEditar.querySelector('form-campo[identificador="password"]');
+    const validos =
+      camposSinPass.every((campo) => campo.validar()) &&
+      (!campoPass?.valor || campoPass.validar());
+
+    if (!validos) {
+      mostrarAviso('Revisa los datos del perfil antes de guardar.', { tipo: 'error' });
+      return;
+    }
+
+    const { nombre, correo, fechaNacimiento, telefono, password } =
+      leerCamposFormulario(dialogEditar);
+
+    pedirConfirmacionPerfil('¿Quieres guardar los cambios de tu perfil?', async () => {
+      try {
+        const res = await apiEditarPerfil({
+          nombre,
+          correo,
+          fechaNacimiento,
+          telefono,
+          password,
+        });
+        aplicarUsuarioDesdeApi(res.usuario);
+        dialogEditar?.close();
+        pintarPerfil();
+        mostrarAviso('Perfil actualizado.', { tipo: 'exito' });
+      } catch (err) {
+        if (err.message?.toLowerCase().includes('fecha')) {
+          dialogEditar
+            .querySelector('form-campo[identificador="fecha-nacimiento"]')
+            ?.marcarError(err.message);
+        }
+        mostrarAviso(err.message || 'No se pudo actualizar el perfil.', { tipo: 'error' });
+      }
+    });
   });
 
   dialogEditar.querySelector('#cancelar_editar')?.addEventListener('click', () => {
-    dialogEditar?.close();
+    pedirConfirmacionPerfil('¿Quieres cancelar la edición de tu perfil?', () => {
+      dialogEditar?.close();
+    });
   });
 
-  dialogBorrar?.querySelector('#si')?.addEventListener('click', () => {
-    dialogBorrar?.close();
-    cerrarSesion();
-    generarInicio();
+  dialogEditar.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    pedirConfirmacionPerfil('¿Quieres cancelar la edición de tu perfil?', () => {
+      dialogEditar?.close();
+    });
+  });
+
+  dialogBorrar?.querySelector('#si')?.addEventListener('click', async () => {
+    try {
+      await apiEliminarPerfil();
+      aplicarUsuarioDesdeApi(null);
+      limpiarCarrito();
+      dialogBorrar?.close();
+      mostrarAviso('Tu perfil fue eliminado.', { tipo: 'info' });
+      generarInicio();
+    } catch (err) {
+      mostrarAviso(err.message || 'No se pudo borrar el perfil.', { tipo: 'error' });
+    }
   });
 
   dialogBorrar?.querySelector('#no')?.addEventListener('click', () => {
     dialogBorrar.close();
   });
 
-  document.querySelector('#cerrar_sesion_perfil')?.addEventListener('click', () => {
-    cerrarSesion();
+  document.querySelector('#cerrar_sesion_perfil')?.addEventListener('click', async () => {
+    await cerrarSesion();
     mostrarAviso('Sesión cerrada.', { tipo: 'info' });
     generarInicio();
   });

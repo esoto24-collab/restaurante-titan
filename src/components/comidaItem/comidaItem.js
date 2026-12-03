@@ -64,7 +64,7 @@ class ComidaItem extends HTMLElement {
     const precio = Number(this.getAttribute('precio')) || 0;
     const stock = Number(this.getAttribute('stock')) || 0;
     const imagen =
-      this.getAttribute('imagen') || '/src/assets/img/categoriaPizza.jpg';
+      this.getAttribute('imagen') || 'src/assets/img/categoriaPizza.jpg';
 
     this.shadowRoot.querySelector('h3').textContent = nombre;
     this.shadowRoot.querySelector('.categoria').textContent = categoria;

@@ -31,7 +31,7 @@ class ComidaCard extends HTMLElement {
     const nombre = this.getAttribute('nombre') ?? 'Comida';
     const descripcion = this.getAttribute('descripcion') ?? '';
     const precio = this.getAttribute('precio') ?? '0';
-    const imagen = this.getAttribute('imagen') ?? '/src/assets/img/categoriaPizza.jpg';
+    const imagen = this.getAttribute('imagen') ?? 'src/assets/img/categoriaPizza.jpg';
     const stock = Number(this.getAttribute('stock') ?? '1');
 
     this.shadowRoot.querySelector('h3').textContent = nombre;

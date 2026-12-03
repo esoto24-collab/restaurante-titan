@@ -1,5 +1,31 @@
-node_modules
-dist
-build
-coverage
-.next
+# Dependencias y compilados
+node_modules/
+vendor/
+dist/
+build/
+coverage/
+.next/
+__pycache__/
+*.pyc
+
+# Entorno y archivos subidos
+.env
+.env.*
+!.env.example
+*.local
+uploads/
+
+# Logs y temporales
+*.log
+logs/
+*.tmp
+*.bak
+*.swp
+*.sql.gz
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

@@ -86,6 +86,13 @@ class AvisoPop extends HTMLElement {
 
   #finalizarCierre() {
     if (!this.isConnected) return;
+    try {
+      if (typeof this.hidePopover === 'function' && this.matches(':popover-open')) {
+        this.hidePopover();
+      }
+    } catch {
+      // ignora si el popover ya estaba cerrado
+    }
     this.dispatchEvent(new CustomEvent('cerrar-aviso', { bubbles: true }));
     this.remove();
   }

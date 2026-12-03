@@ -6,7 +6,20 @@ export function mostrarAviso(mensaje, { tipo = 'info', duracion = 1500 } = {}) {
   popup.setAttribute('tipo', tipo);
   popup.setAttribute('duracion', String(duracion));
 
+  if (typeof popup.showPopover === 'function') {
+    popup.popover = 'manual';
+  }
+
   document.body.appendChild(popup);
+
+  if (typeof popup.showPopover === 'function') {
+    try {
+      popup.showPopover();
+    } catch {
+      // respaldo si el navegador no soporta popover
+    }
+  }
+
   return popup;
 }
 

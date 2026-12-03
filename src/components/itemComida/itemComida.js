@@ -20,13 +20,13 @@ template.innerHTML = /* html */ `
   <div class="item_cantidad">
     <functional-card
       class="btn-menos compacto"
-      imagen="/src/assets/svg/minus3.svg"
+      imagen="src/assets/svg/minus3.svg"
       aria-label="Disminuir cantidad"
     ></functional-card>
     <p class="item_cantidad-valor">1</p>
     <functional-card
       class="btn-mas compacto"
-      imagen="/src/assets/svg/plus.svg"
+      imagen="src/assets/svg/plus.svg"
       aria-label="Aumentar cantidad"
     ></functional-card>
   </div>

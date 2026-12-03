@@ -8,9 +8,10 @@ export function crearUsuario(
   fecha_nacimiento,
   telefono,
   password,
-  rol = 'user'
+  rol = 'user',
+  idPersonalizado = null
 ) {
-  const id = usuarios.length;
+  const id = idPersonalizado !== null ? Number(idPersonalizado) : usuarios.length;
   let rolUsuario = ROLES_VALIDOS.has(rol) ? rol : 'user';
 
   const getNombre = () => nombre;
