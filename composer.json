@@ -1,0 +1,7 @@
+{
+  "name": "esoto24-collab/restaurante-titan",
+  "description": "Aplicacion web PHP Restaurante Titan",
+  "require": {
+    "php": "^8.3"
+  }
+}
