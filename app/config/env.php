@@ -38,6 +38,6 @@ function obtenerEnv(string $clave, string $predeterminado = ''): string
     if (array_key_exists($clave, $config)) {
         return $config[$clave];
     }
-    $valor = getenv($clave);
-    return $valor !== false ? (string) $valor : $predeterminado;
+    $valor = $_SERVER[$clave] ?? $_ENV[$clave] ?? getenv($clave);
+    return ($valor !== false && $valor !== null && $valor !== '') ? (string) $valor : $predeterminado;
 }

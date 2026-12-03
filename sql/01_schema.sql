@@ -1,9 +1,9 @@
 -- Base de datos del restaurante
-CREATE DATABASE IF NOT EXISTS restaurante_titan
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
+-- CREATE DATABASE IF NOT EXISTS restaurante_titan
+--   CHARACTER SET utf8mb4
+--   COLLATE utf8mb4_unicode_ci;
 
-USE restaurante_titan;
+-- USE restaurante_titan;
 
 -- Categorias del menu
 CREATE TABLE IF NOT EXISTS categorias (

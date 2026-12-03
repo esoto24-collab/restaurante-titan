@@ -1,4 +1,4 @@
-USE restaurante_titan;
+-- USE restaurante_titan;
 
 -- Vistas para consultas directas
 CREATE OR REPLACE VIEW vista_catalogo_comidas AS

@@ -1,4 +1,4 @@
-USE restaurante_titan;
+-- USE restaurante_titan;
 
 -- Categorias iniciales
 INSERT INTO categorias (nombre, descripcion, imagen) VALUES
