@@ -89,3 +89,7 @@ export function apiCrearPedido(items) {
 export function apiObtenerEstadisticas() {
   return peticionApi('estadisticas');
 }
+
+export function apiProbarDdl() {
+  return peticionApi('estadisticas', 'probar-ddl', { metodo: 'POST', body: {} });
+}

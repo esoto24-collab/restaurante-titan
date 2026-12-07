@@ -213,7 +213,10 @@ export async function actualizarComidaCatalogo(
 
 export async function obtenerEstadisticas() {
   const res = await apiObtenerEstadisticas();
-  return res.estadisticas;
+  return {
+    estadisticas: res.estadisticas,
+    bitacora: res.bitacora ?? [],
+  };
 }
 
 export async function confirmarPedidoActual() {

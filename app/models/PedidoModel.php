@@ -50,10 +50,10 @@ class PedidoModel
         return $orden;
     }
 
-    // Crea el pedido completo dentro de una transaccion ACID
     public static function crearPedido(int $idUsuario, array $items): array
     {
         $pdo = Database::obtenerConexion();
+
         $pdo->beginTransaction();
 
         try {
@@ -82,10 +82,17 @@ class PedidoModel
                 }
 
                 $stmtDetalleSp->execute([$idPedido, $idComida, $cantidad]);
+
                 $stmtDetalleSp->closeCursor();
 
                 $resSub = $pdo->query('SELECT @subtotal AS subtotal')->fetch();
-                $total += (float) ($resSub['subtotal'] ?? 0);
+                $subtotal = (float) ($resSub['subtotal'] ?? -1);
+
+                if ($subtotal < 0) {
+                    throw new RuntimeException('Stock insuficiente para completar el pedido.');
+                }
+
+                $total += $subtotal;
             }
 
             $stmtTotal = $pdo->prepare('UPDATE pedidos SET total = ? WHERE id = ?');

@@ -10,7 +10,7 @@ class UsuarioModel
         $clave = Database::claveAes();
 
         $campos = 'id, nombre, correo, fecha_nacimiento AS fechaNacimiento, '
-            . 'CAST(AES_DECRYPT(telefono_cifrado, UNHEX(MD5(?))) AS CHAR) AS telefono, rol';
+            . 'CAST(AES_DECRYPT(telefono_cifrado, ?) AS CHAR) AS telefono, rol';
         if ($incluirHash) {
             $campos .= ', password_hash';
         }
@@ -29,7 +29,7 @@ class UsuarioModel
 
         $stmt = $pdo->prepare(
             'SELECT id, nombre, correo, fecha_nacimiento AS fechaNacimiento, '
-            . 'CAST(AES_DECRYPT(telefono_cifrado, UNHEX(MD5(?))) AS CHAR) AS telefono, rol '
+            . 'CAST(AES_DECRYPT(telefono_cifrado, ?) AS CHAR) AS telefono, rol '
             . 'FROM usuarios WHERE id = ? LIMIT 1'
         );
         $stmt->execute([$clave, $id]);
@@ -42,11 +42,12 @@ class UsuarioModel
     {
         $pdo = Database::obtenerConexion();
         $clave = Database::claveAes();
+
         $hash = password_hash($datos['password'], PASSWORD_BCRYPT);
 
         $stmt = $pdo->prepare(
             'INSERT INTO usuarios (nombre, correo, fecha_nacimiento, telefono_cifrado, password_hash, rol) '
-            . 'VALUES (?, ?, ?, AES_ENCRYPT(?, UNHEX(MD5(?))), ?, ?)'
+            . 'VALUES (?, ?, ?, AES_ENCRYPT(?, ?), ?, ?)'
         );
         $stmt->execute([
             $datos['nombre'],
@@ -67,36 +68,23 @@ class UsuarioModel
         $pdo = Database::obtenerConexion();
         $clave = Database::claveAes();
 
+        $stmt = $pdo->prepare(
+            'UPDATE usuarios SET nombre = ?, correo = ?, fecha_nacimiento = ?, '
+            . 'telefono_cifrado = AES_ENCRYPT(?, ?) WHERE id = ?'
+        );
+        $stmt->execute([
+            $datos['nombre'],
+            $datos['correo'],
+            $datos['fechaNacimiento'],
+            $datos['telefono'],
+            $clave,
+            $id,
+        ]);
+
         if (!empty($datos['password'])) {
             $hash = password_hash($datos['password'], PASSWORD_BCRYPT);
-            $stmt = $pdo->prepare(
-                'UPDATE usuarios SET nombre = ?, correo = ?, fecha_nacimiento = ?, '
-                . 'telefono_cifrado = AES_ENCRYPT(?, UNHEX(MD5(?))), password_hash = ? '
-                . 'WHERE id = ?'
-            );
-            $stmt->execute([
-                $datos['nombre'],
-                $datos['correo'],
-                $datos['fechaNacimiento'],
-                $datos['telefono'],
-                $clave,
-                $hash,
-                $id,
-            ]);
-        } else {
-            $stmt = $pdo->prepare(
-                'UPDATE usuarios SET nombre = ?, correo = ?, fecha_nacimiento = ?, '
-                . 'telefono_cifrado = AES_ENCRYPT(?, UNHEX(MD5(?))) '
-                . 'WHERE id = ?'
-            );
-            $stmt->execute([
-                $datos['nombre'],
-                $datos['correo'],
-                $datos['fechaNacimiento'],
-                $datos['telefono'],
-                $clave,
-                $id,
-            ]);
+            $stmtPass = $pdo->prepare('UPDATE usuarios SET password_hash = ? WHERE id = ?');
+            $stmtPass->execute([$hash, $id]);
         }
 
         return self::buscarPorId($id);

@@ -6,7 +6,6 @@ class Database
 {
     private static ?PDO $pdo = null;
 
-    // Conecta con la base usando el usuario limitado de la app
     public static function obtenerConexion(): PDO
     {
         if (self::$pdo !== null) {
@@ -14,10 +13,10 @@ class Database
         }
 
         $host = obtenerEnv('DB_HOST', '127.0.0.1');
-        $port = obtenerEnv('DB_PORT', '3307');
+        $port = obtenerEnv('DB_PORT', '3306');
         $dbname = obtenerEnv('DB_NAME', 'restaurante_titan');
         $user = obtenerEnv('DB_USER', 'titan_app');
-        $pass = obtenerEnv('DB_PASS', '');
+        $pass = obtenerEnv('DB_PASS', 'TitanApp_2026!');
 
         $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset=utf8mb4";
 

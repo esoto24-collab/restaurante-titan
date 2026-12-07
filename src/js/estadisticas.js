@@ -7,6 +7,7 @@ import {
   obtenerEstadisticas,
 } from './estado.js';
 import { mostrarAviso } from './helpers.js';
+import { apiProbarDdl } from './api.js';
 
 const CATEGORIAS_COMIDA = ['Pizza', 'Hamburguesa', 'Sushi', 'Papas', 'Boneless', 'Alitas'];
 
@@ -92,6 +93,16 @@ export function plantillaEstadisticas() {
       </div>
 
       <div id="lista_comidas_stats" class="estadisticas__lista"></div>
+      <div style="margin-top: 2rem;">
+        <h2>Bitácora de cambios (Trigger)</h2>
+        <ul id="lista_bitacora_stats"></ul>
+      </div>
+
+      <div style="margin-top: 1.5rem;">
+        <h2>Prueba de seguridad (Bloqueo DDL)</h2>
+        <button type="button" id="btn_probar_ddl">Intentar CREATE TABLE como titan_app</button>
+        <p id="resultado_prueba_ddl"></p>
+      </div>
     </section>
 
     <dialog id="dialog_agregar_comida" class="formulario_flotante dialog-comida" aria-labelledby="titulo_agregar_comida">
@@ -236,6 +247,9 @@ export function inicializarEstadisticas(main) {
   const inputImagenUrl = main.querySelector('#comida_imagen_url');
   const inputImagenArchivo = main.querySelector('#comida_imagen_archivo');
   const imgPreview = main.querySelector('#comida_imagen_preview');
+  const listaBitacora = main.querySelector('#lista_bitacora_stats');
+  const btnProbarDdl = main.querySelector('#btn_probar_ddl');
+  const resultadoDdl = main.querySelector('#resultado_prueba_ddl');
 
   let imagenArchivoDataUrl = '';
   let idEditando = null;
@@ -244,16 +258,39 @@ export function inicializarEstadisticas(main) {
 
   async function actualizarMetricas() {
     try {
-      const { totalComidas, totalPedidos, totalUsuarios, totalGanancias } =
-        await obtenerEstadisticas();
+      const { estadisticas, bitacora } = await obtenerEstadisticas();
+      const { totalComidas, totalPedidos, totalUsuarios, totalGanancias } = estadisticas;
+
       if (statComidas) statComidas.textContent = String(totalComidas);
       if (statPedidos) statPedidos.textContent = String(totalPedidos);
       if (statUsuarios) statUsuarios.textContent = String(totalUsuarios);
       if (statGanancias) statGanancias.textContent = `$${MONEDA_MXN.format(totalGanancias)} MXN`;
+
+      if (listaBitacora) {
+        listaBitacora.innerHTML = bitacora.length
+          ? bitacora.map((reg) => `<li>[${reg.fecha}] ${reg.mensaje}</li>`).join('')
+          : '<li>Sin movimientos registrados aún.</li>';
+      }
     } catch {
-      // si falla, conserva el ultimo valor mostrado
+      
     }
   }
+
+  btnProbarDdl?.addEventListener('click', async () => {
+    try {
+      const res = await apiProbarDdl();
+      const prueba = res.pruebaDdl;
+      if (resultadoDdl) {
+        resultadoDdl.textContent = prueba.bloqueado
+          ? `Bloqueado correctamente (${prueba.codigo}): ${prueba.mensaje}`
+          : prueba.mensaje;
+      }
+    } catch (err) {
+      if (resultadoDdl) {
+        resultadoDdl.textContent = err.message || 'Error al ejecutar la prueba DDL.';
+      }
+    }
+  });
 
   function obtenerComidasFiltradas() {
     const termino = (inputBuscar?.value ?? '').trim().toLowerCase();

@@ -9,7 +9,7 @@ class ComidaModel
         $pdo = Database::obtenerConexion();
         $stmt = $pdo->query(
             'SELECT id, nombre, descripcion, precio, stock, imagen, id_categoria, categoria '
-            . 'FROM vista_catalogo_comidas'
+            . 'FROM vista_catalogo_comidas ORDER BY id ASC'
         );
         return $stmt->fetchAll();
     }
