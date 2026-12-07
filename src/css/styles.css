@@ -904,11 +904,11 @@ footer {
   }
 
   div button:first-child {
-    background-color: #b91c1c;
+    background-color: #166534;
   }
 
   div button:last-child {
-    background-color: #166534;
+    background-color: #b91c1c;
   }
 
   &::backdrop {
